@@ -1,5 +1,5 @@
 import { testOutput } from "#src/lib/advent-of-code.ts"
-import { isEven, sumList } from "#src/lib/math.ts"
+import { isDivisibleBy, isEven, sumList } from "#src/lib/math.ts"
 import type { Integer } from "#src/lib/parsing.ts"
 
 const day = "day02"
@@ -23,20 +23,22 @@ const parseInput = (input: string): Range[] => {
 
 const findInvalidIds = (ranges: Range[]): number[] => {
   const invalidIds: number[] = []
+
   ranges.forEach(({ start, end }) => {
-    for (let num = start; num <= end; num++) {
-      const str = String(num)
-      if (!isEven(str.length)) {
+    for (let idNum = start; idNum <= end; idNum++) {
+      const idStr = String(idNum)
+      if (!isEven(idStr.length)) {
         continue
       }
-      const midIndex = str.length / 2
-      const first = str.substring(0, midIndex)
-      const second = str.substring(midIndex)
+      const midIndex = idStr.length / 2
+      const first = idStr.substring(0, midIndex)
+      const second = idStr.substring(midIndex)
       if (first === second) {
-        invalidIds.push(num)
+        invalidIds.push(idNum)
       }
     }
   })
+
   return invalidIds
 }
 
@@ -46,6 +48,38 @@ const part1 = (input: string) => {
   return sumList(ids)
 }
 
-await testOutput(`${day}-sample`, 1, part1)
+const findInvalidIdsPart2 = (ranges: Range[]): number[] => {
+  const invalidIds: number[] = []
 
+  ranges.forEach(({ start, end }) => {
+    for (let idNum = start; idNum <= end; idNum++) {
+      const idStr = String(idNum)
+
+      for (let seqLength = 1; seqLength <= Math.floor(idStr.length / 2); seqLength++) {
+        if (!isDivisibleBy(idStr.length, seqLength)) {
+          continue
+        }
+        const nextSeq = idStr.substring(0, seqLength)
+        const nextSeqRepeated = nextSeq.repeat(idStr.length / seqLength)
+        if (nextSeqRepeated === idStr) {
+          invalidIds.push(idNum)
+          break
+        }
+      }
+    }
+  })
+
+  return invalidIds
+}
+
+const part2 = (input: string) => {
+  const ranges = parseInput(input)
+  const ids = findInvalidIdsPart2(ranges)
+  return sumList(ids)
+}
+
+await testOutput(`${day}-sample`, 1, part1)
 await testOutput(`${day}`, 1, part1)
+
+await testOutput(`${day}-sample`, 2, part2)
+await testOutput(`${day}`, 2, part2)
