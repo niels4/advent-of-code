@@ -57,31 +57,26 @@ const doTurnsPart2 = (turns: DialTurn[]): Integer => {
   turns.forEach((turn) => {
     const magnitude = Math.abs(turn)
     const prevPos = currentPos
-    const newPos = (currentPos + turn) % DIAL_SIZE
+    const newPos = (prevPos + turn) % DIAL_SIZE
     currentPos = newPos >= 0 ? newPos : DIAL_SIZE + newPos
 
     if (turn < 0 && newPos <= 0) {
-      // we rolled over 0 turning left
+      // we turned left and either landed on 0 or rolled over 0
 
       if (prevPos !== 0) {
-        // if we weren't already on 0, then we must have passed 0 at least once
+        // if we weren't already on 0, then we must have seen 0 at least once more
         zeros++
       }
 
       // figure out how many full dial turns remain after reaching 0
       zeros += Math.floor((magnitude - prevPos) / DIAL_SIZE)
     } else if (prevPos + turn >= DIAL_SIZE) {
-      // we rolled forward turning right
-
-      // we either passed 0 at least once or landed on 0
+      // we turned right and either landed on 0 or rolled over 0
       zeros++
 
       // figure out how many full dial turns remain after reaching 0
       zeros += Math.floor((magnitude - (DIAL_SIZE - prevPos)) / DIAL_SIZE)
-    } else if (currentPos === 0) {
-      // we didn't roll over either way, check if we landed on 0 anyhow
-      zeros++
-    }
+    } // else we either didn't land on 0 or didn't rollover 0
   })
 
   return zeros
