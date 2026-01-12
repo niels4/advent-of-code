@@ -33,6 +33,7 @@ const parseInput = (input: string): DialTurn[] => {
 const doTurnsPart1 = (turns: DialTurn[]): Integer => {
   let currentPos = STARTING_POSITION
   let zeros = 0
+
   turns.forEach((turn) => {
     const newPos = (currentPos + turn) % DIAL_SIZE
     currentPos = newPos >= 0 ? newPos : DIAL_SIZE + newPos
@@ -41,6 +42,7 @@ const doTurnsPart1 = (turns: DialTurn[]): Integer => {
       zeros++
     }
   })
+
   return zeros
 }
 
@@ -49,5 +51,49 @@ const part1 = (input: string) => {
   return doTurnsPart1(turns)
 }
 
-testOutput(`${day}-sample`, 1, part1)
-testOutput(`${day}`, 1, part1)
+const doTurnsPart2 = (turns: DialTurn[]): Integer => {
+  let currentPos = STARTING_POSITION
+  let zeros = 0
+  turns.forEach((turn) => {
+    const magnitude = Math.abs(turn)
+    const prevPos = currentPos
+    const newPos = (currentPos + turn) % DIAL_SIZE
+    currentPos = newPos >= 0 ? newPos : DIAL_SIZE + newPos
+
+    if (turn < 0 && newPos <= 0) {
+      // we rolled over 0 turning left
+
+      if (prevPos !== 0) {
+        // if we weren't already on 0, then we must have passed 0 at least once
+        zeros++
+      }
+
+      // figure out how many full dial turns remain after reaching 0
+      zeros += Math.floor((magnitude - prevPos) / DIAL_SIZE)
+    } else if (prevPos + turn >= DIAL_SIZE) {
+      // we rolled forward turning right
+
+      // we either passed 0 at least once or landed on 0
+      zeros++
+
+      // figure out how many full dial turns remain after reaching 0
+      zeros += Math.floor((magnitude - (DIAL_SIZE - prevPos)) / DIAL_SIZE)
+    } else if (currentPos === 0) {
+      // we didn't roll over either way, check if we landed on 0 anyhow
+      zeros++
+    }
+  })
+
+  return zeros
+}
+
+const part2 = (input: string) => {
+  const turns = parseInput(input)
+  return doTurnsPart2(turns)
+}
+
+await testOutput(`${day}-sample`, 1, part1)
+await testOutput(`${day}`, 1, part1)
+
+await testOutput(`${day}-sample`, 2, part2)
+await testOutput(`${day}`, 2, part2)
