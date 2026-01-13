@@ -1,5 +1,6 @@
 import { runPart } from "#src/lib/advent-of-code.ts"
-import { isDivisibleBy, isEven, sumList } from "#src/lib/math.ts"
+import { sum } from "#src/lib/iterator.ts"
+import { isDivisibleBy, isEven } from "#src/lib/math.ts"
 import { parseInteger, type Integer } from "#src/lib/parsing.ts"
 
 const day = "day02"
@@ -45,7 +46,7 @@ const findInvalidIds = (ranges: Range[]): number[] => {
 const part1 = (input: string) => {
   const ranges = parseInput(input)
   const ids = findInvalidIds(ranges)
-  return sumList(ids)
+  return sum(ids)
 }
 
 const findInvalidIdsPart2 = (ranges: Range[]): number[] => {
@@ -75,7 +76,7 @@ const findInvalidIdsPart2 = (ranges: Range[]): number[] => {
 const part2 = (input: string) => {
   const ranges = parseInput(input)
   const ids = findInvalidIdsPart2(ranges)
-  return sumList(ids)
+  return sum(ids)
 }
 
 await runPart({

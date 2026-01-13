@@ -1,5 +1,5 @@
 import { runPart } from "#src/lib/advent-of-code.ts"
-import { sumList } from "#src/lib/math.ts"
+import { sum } from "#src/lib/iterator.ts"
 import { parseInteger, type Integer } from "#src/lib/parsing.ts"
 
 const day = "day03"
@@ -49,7 +49,7 @@ const findLargestJoltage = (bank: BatteryBank): Joltage => {
 const part1 = (input: string) => {
   const banks = parseInput(input)
   const largestJoltages = banks.map(findLargestJoltage)
-  return sumList(largestJoltages)
+  return sum(largestJoltages)
 }
 
 // const part2 = (input: string) => {
