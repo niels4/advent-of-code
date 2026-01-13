@@ -106,22 +106,18 @@ export const runPart = async ({
   const input = inputData.toString().trim()
   const result = String(solve(input)).trim()
 
-  const promises: Promise<unknown>[] = []
-
   if (print) {
     console.log(`Result for input ${inputFile} part ${part}:`)
     console.log(result)
   }
 
   if (copy) {
-    promises.push(copyString(result))
+    await copyString(result)
   }
 
   if (output === "write") {
-    promises.push(writeOutput(inputFile, part, result))
+    await writeOutput(inputFile, part, result)
   } else if (output === "test") {
-    promises.push(testOutput(inputFile, part, result))
+    await testOutput(inputFile, part, result)
   }
-
-  Promise.allSettled(promises)
 }
