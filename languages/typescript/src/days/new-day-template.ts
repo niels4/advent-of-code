@@ -1,6 +1,6 @@
 import { runPart } from "#src/lib/advent-of-code.ts"
 
-const day = "day01"
+const day = "day00"
 
 console.log(`Solving for ${day}...`)
 
@@ -28,7 +28,6 @@ await runPart({
 //   part: 1,
 //   solve: part1,
 //   print: true,
-//   output: "test",
 //   copy: true,
 //   output: "write",
 // })
