@@ -52,10 +52,41 @@ const part1 = (input: string) => {
   return sum(largestJoltages)
 }
 
-// const part2 = (input: string) => {
-//   console.log("part 2. input:\n", input)
-//   return "44"
-// }
+const NUM_BATTERIES = 12
+
+const findLargestJoltagePart2 = (bank: BatteryBank): Joltage => {
+  const batteries: Joltage[] = []
+  let currentMaxJoltage = 0
+  let currentMaxJoltageIndex = -1
+
+  for (let currentBatteryIndex = 0; currentBatteryIndex < NUM_BATTERIES; currentBatteryIndex++) {
+    for (
+      let searchIndex = currentMaxJoltageIndex + 1;
+      searchIndex < bank.length - (NUM_BATTERIES - 1 - currentBatteryIndex);
+      searchIndex++
+    ) {
+      const currentJoltage = bank[searchIndex]
+      if (currentJoltage > currentMaxJoltage) {
+        currentMaxJoltage = currentJoltage
+        currentMaxJoltageIndex = searchIndex
+      }
+      if (currentMaxJoltage === MAX_JOLTAGE) {
+        break
+      }
+    }
+
+    batteries.push(currentMaxJoltage)
+    currentMaxJoltage = 0
+  }
+
+  return Number(batteries.map(String).join(""))
+}
+
+const part2 = (input: string) => {
+  const banks = parseInput(input)
+  const largestJoltages = banks.map(findLargestJoltagePart2)
+  return sum(largestJoltages)
+}
 
 await runPart({
   input: `${day}-sample`,
@@ -75,20 +106,20 @@ await runPart({
   output: "test",
 })
 
-// await runPart({
-//   input: `${day}-sample`,
-//   part: 2,
-//   solve: part2,
-//   print: true,
-//   copy: false,
-//   // output: "test",
-// })
+await runPart({
+  input: `${day}-sample`,
+  part: 2,
+  solve: part2,
+  print: true,
+  copy: false,
+  output: "test",
+})
 
-// await runPart({
-//   input: `${day}`,
-//   part: 2,
-//   solve: part2,
-//   print: true,
-//   copy: true,
-//   output: "write",
-// })
+await runPart({
+  input: `${day}`,
+  part: 2,
+  solve: part2,
+  print: true,
+  copy: false,
+  output: "test",
+})
