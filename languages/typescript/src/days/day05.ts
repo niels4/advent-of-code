@@ -1,4 +1,5 @@
 import { runPart } from "#src/lib/advent-of-code.ts"
+import { sum } from "#src/lib/iterator.ts"
 import { parseInteger, type Integer } from "#src/lib/parsing.ts"
 
 const day = "day05"
@@ -59,10 +60,31 @@ const part1 = (input: string) => {
   return validIds
 }
 
-// const part2 = (input: string) => {
-//   console.log("part 2. input:\n", input)
-//   return "44"
-// }
+const mergeRanges = (ranges: IdRange[]): IdRange[] => {
+  const sortedRanges = ranges.toSorted((l, r) => l.start - r.start)
+  const mergedRanges: IdRange[] = []
+  let currentRange = sortedRanges[0]
+
+  for (let i = 1; i < sortedRanges.length; i++) {
+    const nextRange = sortedRanges[i]
+    if (nextRange.start > currentRange.end + 1) {
+      mergedRanges.push(currentRange)
+      currentRange = nextRange
+    } else if (nextRange.end > currentRange.end) {
+      currentRange.end = nextRange.end
+    }
+  }
+  mergedRanges.push(currentRange)
+
+  return mergedRanges
+}
+
+const part2 = (input: string) => {
+  const { ranges } = parseInput(input)
+  const mergedRanges = mergeRanges(ranges)
+  const rangeSizes = mergedRanges.map(({ start, end }) => end - start + 1)
+  return sum(rangeSizes)
+}
 
 await runPart({
   input: `${day}-sample`,
@@ -82,20 +104,20 @@ await runPart({
   output: "test",
 })
 
-// await runPart({
-//   input: `${day}-sample`,
-//   part: 2,
-//   solve: part2,
-//   print: true,
-//   copy: false,
-//   output: "test",
-// })
+await runPart({
+  input: `${day}-sample`,
+  part: 2,
+  solve: part2,
+  print: true,
+  copy: false,
+  output: "test",
+})
 
-// await runPart({
-//   input: `${day}`,
-//   part: 2,
-//   solve: part2,
-//   print: true,
-//   copy: true,
-//   output: "write",
-// })
+await runPart({
+  input: `${day}`,
+  part: 2,
+  solve: part2,
+  print: true,
+  copy: false,
+  output: "test",
+})
