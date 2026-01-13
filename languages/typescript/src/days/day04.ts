@@ -5,8 +5,9 @@ const day = "day04"
 console.log(`Solving for ${day}...`)
 
 const ROLL = "@"
+const EMPTY = "."
 
-type GridItem = typeof ROLL | "."
+type GridItem = typeof ROLL | typeof EMPTY
 type GridRow = GridItem[]
 type Grid = GridRow[]
 
@@ -47,8 +48,9 @@ const isRollAccessable = (grid: Grid, row: number, col: number): boolean => {
 }
 
 const part1 = (input: string) => {
-  let accessableCount = 0
   const grid = parseInput(input)
+  let accessableCount = 0
+
   grid.forEach((gridRow, row) => {
     gridRow.forEach((gridItem, col) => {
       if (gridItem === ROLL && isRollAccessable(grid, row, col)) {
@@ -60,10 +62,26 @@ const part1 = (input: string) => {
   return accessableCount
 }
 
-// const part2 = (input: string) => {
-//   console.log("part 2. input:\n", input)
-//   return "44"
-// }
+const part2 = (input: string) => {
+  const grid = parseInput(input)
+  let totalRemoved = 0
+  let removedThisPass = -1
+
+  while (removedThisPass !== 0) {
+    removedThisPass = 0
+    grid.forEach((gridRow, row) => {
+      gridRow.forEach((gridItem, col) => {
+        if (gridItem === ROLL && isRollAccessable(grid, row, col)) {
+          grid[row][col] = EMPTY
+          totalRemoved++
+          removedThisPass++
+        }
+      })
+    })
+  }
+
+  return totalRemoved
+}
 
 await runPart({
   input: `${day}-sample`,
@@ -83,20 +101,20 @@ await runPart({
   output: "test",
 })
 
-// await runPart({
-//   input: `${day}-sample`,
-//   part: 2,
-//   solve: part2,
-//   print: true,
-//   copy: false,
-//   // output: "test",
-// })
+await runPart({
+  input: `${day}-sample`,
+  part: 2,
+  solve: part2,
+  print: true,
+  copy: false,
+  output: "test",
+})
 
-// await runPart({
-//   input: `${day}`,
-//   part: 2,
-//   solve: part2,
-//   print: true,
-//   copy: true,
-//   output: "write",
-// })
+await runPart({
+  input: `${day}`,
+  part: 2,
+  solve: part2,
+  print: true,
+  copy: false,
+  output: "test",
+})
