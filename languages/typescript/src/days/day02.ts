@@ -1,4 +1,4 @@
-import { testOutput } from "#src/lib/advent-of-code.ts"
+import { runPart } from "#src/lib/advent-of-code.ts"
 import { isDivisibleBy, isEven, sumList } from "#src/lib/math.ts"
 import type { Integer } from "#src/lib/parsing.ts"
 
@@ -78,8 +78,38 @@ const part2 = (input: string) => {
   return sumList(ids)
 }
 
-await testOutput(`${day}-sample`, 1, part1)
-await testOutput(`${day}`, 1, part1)
+await runPart({
+  input: `${day}-sample`,
+  part: 1,
+  solve: part1,
+  print: true,
+  copy: false,
+  output: "test",
+})
 
-await testOutput(`${day}-sample`, 2, part2)
-await testOutput(`${day}`, 2, part2)
+await runPart({
+  input: `${day}`,
+  part: 1,
+  solve: part1,
+  print: true,
+  copy: false,
+  output: "test",
+})
+
+await runPart({
+  input: `${day}-sample`,
+  part: 2,
+  solve: part2,
+  print: true,
+  copy: false,
+  output: "test",
+})
+
+await runPart({
+  input: `${day}`,
+  part: 2,
+  solve: part2,
+  print: true,
+  copy: false,
+  output: "test",
+})

@@ -12,6 +12,7 @@ global.inspect = (obj: any) => {
 }
 
 export type AocPart = 1 | 2
+export type WriteOrTest = "write" | "test"
 export type AocSolveFunction = (input: string) => string | number
 
 const COPY_BIN = "pbcopy"
@@ -28,19 +29,29 @@ const reset = "\u{001B}[0m"
 const checkmark = "✓"
 const cross = "✗"
 
-export const testOutput = async (inputFile: string, part: AocPart, solveFunc: AocSolveFunction) => {
-  const [inputData, outputData] = await Promise.all([
-    readFile(inputFilePath(inputFile)),
-    readFile(outputFilePath(inputFile, part)),
-  ])
+const writeOutput = async (inputFile: string, part: AocPart, result: string) => {
+  const outputFile = outputFilePath(inputFile, part)
+  try {
+    await writeFile(outputFile, result)
+  } catch (e) {
+    console.log("Error writing to file:", e)
+  }
+  console.log(`Writing result for input ${inputFile} part ${part} to file.`)
+}
 
-  const expected = outputData.toString().trim()
-  const input = inputData.toString().trim()
-  const result = String(solveFunc(input)).trim()
+export const testOutput = async (inputFile: string, part: AocPart, result: string) => {
+  const outputFile = outputFilePath(inputFile, part)
+  let expected: string
+  try {
+    expected = (await readFile(outputFile)).toString().trim()
+  } catch (e) {
+    console.log(`Could not read output file at ${outputFile}: ${e}`)
+    return
+  }
 
   if (result === expected) {
     console.log(
-      `${green}${bold}${checkmark} Actual output matches expected output for data '${inputFile}' part ${part}${reset}. (${result})`,
+      `${green}${bold}${checkmark} Actual output matches expected output for data '${inputFile}' part ${part}${reset}.`,
     )
   } else {
     console.error(
@@ -53,42 +64,64 @@ export const testOutput = async (inputFile: string, part: AocPart, solveFunc: Ao
   }
 }
 
-export const printOutput = async (inputFile: string, solveFunc: AocSolveFunction) => {
-  const inputData = await readFile(inputFilePath(inputFile))
-  const input = inputData.toString().trim()
-  const result = String(solveFunc(input)).trim()
-  console.log(`Result for input ${inputFile}:`)
-  console.log(result)
-}
-
-export const writeOutput = async (inputFile: string, part: AocPart, solveFunc: AocSolveFunction) => {
-  const inputData = await readFile(inputFilePath(inputFile))
-  const input = inputData.toString().trim()
-  const result = String(solveFunc(input)).trim()
-  await writeFile(outputFilePath(inputFile, part), result)
-  console.log(`Writing result for input ${inputFile} part ${part} to file`)
-}
-
 /**
  * This function only works on Mac OS
  */
-export const copyOutput = async (inputFile: string, solveFunc: AocSolveFunction) => {
-  const inputData = await readFile(inputFilePath(inputFile))
-  const input = inputData.toString().trim()
-  const result = String(solveFunc(input)).trim()
-
+export const copyString = async (str: string) => {
   return new Promise((resolve, reject) => {
     const copyProcess = spawn(COPY_BIN)
 
     copyProcess.on("exit", (code) => {
       if (code === 0) {
-        console.log(`The output for key ${inputFile} has been copied to the clipboard`)
+        console.log("<Result copied to clipboard>")
         resolve(undefined)
       } else {
-        reject(new Error(`Error copying output for ${inputFile}`))
+        console.log("Error: Failed to copy result to clipboard")
+        reject(new Error(`Error copying result... ${code}`))
       }
     })
 
-    copyProcess.stdin.end(result)
+    copyProcess.stdin.end(str)
   })
+}
+
+export type RunPartArgs = {
+  input: string
+  part: AocPart
+  solve: AocSolveFunction
+  print?: boolean
+  copy?: boolean
+  output?: WriteOrTest
+}
+
+export const runPart = async ({
+  input: inputFile,
+  part,
+  solve,
+  print = false,
+  copy = false,
+  output,
+}: RunPartArgs) => {
+  const inputData = await readFile(inputFilePath(inputFile))
+  const input = inputData.toString().trim()
+  const result = String(solve(input)).trim()
+
+  const promises: Promise<unknown>[] = []
+
+  if (print) {
+    console.log(`Result for input ${inputFile} part ${part}:`)
+    console.log(result)
+  }
+
+  if (copy) {
+    promises.push(copyString(result))
+  }
+
+  if (output === "write") {
+    promises.push(writeOutput(inputFile, part, result))
+  } else if (output === "test") {
+    promises.push(testOutput(inputFile, part, result))
+  }
+
+  Promise.allSettled(promises)
 }

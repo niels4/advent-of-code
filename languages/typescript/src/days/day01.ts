@@ -1,7 +1,9 @@
-import { testOutput } from "#src/lib/advent-of-code.ts"
+import { runPart } from "#src/lib/advent-of-code.ts"
 import { type Integer, parseInteger } from "#src/lib/parsing.ts"
 
 const day = "day01"
+
+console.log(`Solving for ${day}...`)
 
 const DIAL_SIZE = 100
 const STARTING_POSITION = 50
@@ -87,8 +89,38 @@ const part2 = (input: string) => {
   return doTurnsPart2(turns)
 }
 
-await testOutput(`${day}-sample`, 1, part1)
-await testOutput(`${day}`, 1, part1)
+await runPart({
+  input: `${day}-sample`,
+  part: 1,
+  solve: part1,
+  print: true,
+  copy: false,
+  output: "test",
+})
 
-await testOutput(`${day}-sample`, 2, part2)
-await testOutput(`${day}`, 2, part2)
+await runPart({
+  input: `${day}`,
+  part: 1,
+  solve: part1,
+  print: true,
+  copy: false,
+  output: "test",
+})
+
+await runPart({
+  input: `${day}-sample`,
+  part: 2,
+  solve: part2,
+  print: true,
+  copy: false,
+  output: "test",
+})
+
+await runPart({
+  input: `${day}`,
+  part: 2,
+  solve: part2,
+  print: true,
+  copy: false,
+  output: "test",
+})
