@@ -38,7 +38,7 @@ await runPart({
 //   solve: part2,
 //   print: true,
 //   copy: false,
-//   // output: "test",
+//   output: "test",
 // })
 
 // await runPart({
