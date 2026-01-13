@@ -1,6 +1,6 @@
 import { runPart } from "#src/lib/advent-of-code.ts"
 import { isDivisibleBy, isEven, sumList } from "#src/lib/math.ts"
-import type { Integer } from "#src/lib/parsing.ts"
+import { parseInteger, type Integer } from "#src/lib/parsing.ts"
 
 const day = "day02"
 
@@ -12,8 +12,8 @@ type Range = {
 const parseRange = (str: string): Range => {
   const [startStr, endStr] = str.split("-")
   return {
-    start: parseInt(startStr),
-    end: parseInt(endStr),
+    start: parseInteger(startStr),
+    end: parseInteger(endStr),
   }
 }
 
