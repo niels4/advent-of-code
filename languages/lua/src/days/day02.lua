@@ -8,7 +8,7 @@ local function part1(input)
 end
 
 aoc.runPart({
-	day = day,
+	input = day,
 	part = 1,
 	solve = part1,
 	print = true,

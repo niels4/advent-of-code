@@ -55,4 +55,19 @@ end
 
 M.dump = dump
 
+local function trim(s)
+	return s:match("^%s*(.-)%s*$")
+end
+
+M.trim = trim
+
+local function readFile(path)
+	local f = assert(io.open(path, "r"))
+	local content = f:read("*all")
+	f:close()
+	return content
+end
+
+M.readFile = readFile
+
 return M
