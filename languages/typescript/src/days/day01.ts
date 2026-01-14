@@ -1,4 +1,5 @@
 import { runPart } from "#src/lib/advent-of-code.ts"
+import { modulo } from "#src/lib/math.ts"
 import { type Integer, parseInteger } from "#src/lib/parsing.ts"
 
 const day = "day01"
@@ -37,8 +38,7 @@ const doTurnsPart1 = (turns: DialTurn[]): Integer => {
   let zeros = 0
 
   turns.forEach((turn) => {
-    const newPos = (currentPos + turn) % DIAL_SIZE
-    currentPos = newPos >= 0 ? newPos : DIAL_SIZE + newPos
+    currentPos = modulo(currentPos + turn, DIAL_SIZE)
 
     if (currentPos === 0) {
       zeros++
@@ -57,12 +57,10 @@ const doTurnsPart2 = (turns: DialTurn[]): Integer => {
   let currentPos = STARTING_POSITION
   let zeros = 0
   turns.forEach((turn) => {
-    const magnitude = Math.abs(turn)
     const prevPos = currentPos
-    const newPos = (prevPos + turn) % DIAL_SIZE
-    currentPos = newPos >= 0 ? newPos : DIAL_SIZE + newPos
+    currentPos = modulo(currentPos + turn, DIAL_SIZE)
 
-    if (turn < 0 && newPos <= 0) {
+    if (prevPos + turn <= 0) {
       // we turned left and either landed on 0 or rolled over 0
 
       if (prevPos !== 0) {
@@ -71,13 +69,13 @@ const doTurnsPart2 = (turns: DialTurn[]): Integer => {
       }
 
       // figure out how many full dial turns remain after reaching 0
-      zeros += Math.floor((magnitude - prevPos) / DIAL_SIZE)
+      zeros += Math.floor((-turn - prevPos) / DIAL_SIZE)
     } else if (prevPos + turn >= DIAL_SIZE) {
       // we turned right and either landed on 0 or rolled over 0
       zeros++
 
       // figure out how many full dial turns remain after reaching 0
-      zeros += Math.floor((magnitude - (DIAL_SIZE - prevPos)) / DIAL_SIZE)
+      zeros += Math.floor((turn - (DIAL_SIZE - prevPos)) / DIAL_SIZE)
     } // else we either didn't land on 0 or didn't rollover 0
   })
 
