@@ -18,7 +18,7 @@ export type AocSolveFunction = (input: string) => string | number
 const COPY_BIN = "pbcopy"
 const DATA_DIR = path.join("..", "..", "data")
 const INPUT_DIR = path.join(DATA_DIR, "input")
-const OUTPUT_DIR = path.join(DATA_DIR, "output", "typescript")
+const OUTPUT_DIR = path.join(DATA_DIR, "output")
 const inputFilePath = (input: string) => path.join(INPUT_DIR, `${input}.input`)
 const outputFilePath = (input: string, part: AocPart) => path.join(OUTPUT_DIR, `${input}_${part}.output`)
 
