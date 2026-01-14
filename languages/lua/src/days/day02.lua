@@ -1,3 +1,5 @@
+local aoc = require("lib.advent-of-code")
+
 local day = "day02"
 
-print("Solving " .. day)
+aoc.runPart(day)

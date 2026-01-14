@@ -1,0 +1,15 @@
+{
+  "runtime": {
+    "version": "LuaJIT",
+    "path": [
+      "src/?.lua",
+      "src/?/init.lua"
+    ]
+  },
+  "workspace": {
+    "library": [
+      "src"
+    ],
+    "checkThirdParty": false
+  }
+}
