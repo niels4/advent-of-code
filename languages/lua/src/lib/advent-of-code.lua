@@ -3,11 +3,17 @@ local util = require("lib.util")
 local data_dir = "../../data/"
 local output_dir = data_dir .. "output/"
 local input_dir = data_dir .. "input/"
+
 local function create_input_path(input_name)
 	return input_dir .. input_name .. ".input"
 end
+
 local function create_output_path(input_name, part)
 	return output_dir .. input_name .. "_" .. part .. ".output"
+end
+
+function _G.inspect(thing)
+	print(util.dump(thing))
 end
 
 local red = "\u{001B}[31m"
