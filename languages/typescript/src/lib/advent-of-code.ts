@@ -1,7 +1,7 @@
-import { spawn } from "node:child_process"
 import { readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { inspect } from "node:util"
+import { copyString } from "./util.ts"
 
 declare global {
   var inspect: (obj: any) => void
@@ -15,7 +15,6 @@ export type AocPart = 1 | 2
 export type WriteOrTest = "write" | "test"
 export type AocSolveFunction = (input: string) => string | number
 
-const COPY_BIN = "pbcopy"
 const DATA_DIR = path.join("..", "..", "data")
 const INPUT_DIR = path.join(DATA_DIR, "input")
 const OUTPUT_DIR = path.join(DATA_DIR, "output")
@@ -62,27 +61,6 @@ export const testOutput = async (inputFile: string, part: AocPart, result: strin
     console.log("Got:")
     console.log(result)
   }
-}
-
-/**
- * This function only works on Mac OS
- */
-export const copyString = async (str: string) => {
-  return new Promise((resolve, reject) => {
-    const copyProcess = spawn(COPY_BIN)
-
-    copyProcess.on("exit", (code) => {
-      if (code === 0) {
-        console.log("<Result copied to clipboard>")
-        resolve(undefined)
-      } else {
-        console.log("Error: Failed to copy result to clipboard")
-        reject(new Error(`Error copying result... ${code}`))
-      }
-    })
-
-    copyProcess.stdin.end(str)
-  })
 }
 
 export type RunPartArgs = {
