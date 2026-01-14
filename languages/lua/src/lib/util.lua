@@ -1,0 +1,58 @@
+local M = {}
+
+local function dump(value, opts, depth, seen)
+	opts = opts or {}
+	depth = depth or 0
+	seen = seen or {}
+
+	local indent = opts.indent or "  "
+	local max_depth = opts.max_depth or 10
+	local newline = opts.newline ~= false
+
+	local function pad(n)
+		return string.rep(indent, n)
+	end
+
+	local t = type(value)
+
+	if t ~= "table" then
+		return tostring(value)
+	end
+
+	if seen[value] then
+		return "<cycle>"
+	end
+
+	if depth >= max_depth then
+		return "<max depth>"
+	end
+
+	seen[value] = true
+
+	local parts = {}
+	for k, v in pairs(value) do
+		local key
+		if type(k) == "string" and k:match("^%a[%w_]*$") then
+			key = k
+		else
+			key = "[" .. dump(k, opts, depth + 1, seen) .. "]"
+		end
+
+		local val = dump(v, opts, depth + 1, seen)
+		table.insert(parts, pad(depth + 1) .. key .. " = " .. val)
+	end
+
+	if #parts == 0 then
+		return "{}"
+	end
+
+	local sep = newline and ",\n" or ", "
+	local open = "{\n"
+	local close = "\n" .. pad(depth) .. "}"
+
+	return open .. table.concat(parts, sep) .. close
+end
+
+M.dump = dump
+
+return M
