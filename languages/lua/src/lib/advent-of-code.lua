@@ -76,6 +76,10 @@ M.runPart = function(args)
 		print(result)
 	end
 
+	if args.copy then
+		util.copy_string(result)
+	end
+
 	if args.output == M.WRITE then
 		write_output(args.input, args.part, result)
 	elseif args.output == M.TEST then

@@ -1,3 +1,5 @@
+local COPY_BIN = "pbcopy"
+
 local M = {}
 
 local function dump(value, opts, depth, seen)
@@ -84,5 +86,23 @@ local function read_file_and_trim(path)
 end
 
 M.read_file_and_trim = read_file_and_trim
+
+local function copy_string(str)
+	local pipe = io.popen(COPY_BIN, "w")
+	if not pipe then
+		error("Failed to run " .. COPY_BIN)
+	end
+
+	pipe:write(str)
+	local ok, _, code = pipe:close()
+
+	if ok then
+		print("<Result copied to clipboard>")
+	else
+		error("Error copying result to clipboard (exit code " .. tostring(code) .. ")")
+	end
+end
+
+M.copy_string = copy_string
 
 return M
