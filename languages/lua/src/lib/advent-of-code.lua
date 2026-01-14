@@ -22,9 +22,46 @@ local M = {}
 M.TEST = "test"
 M.WRITE = "write"
 
+local function test_output(input, part, result)
+	local output_file = create_output_path(input, part)
+	local expected = util.read_file_and_trim(output_file)
+	if result == expected then
+		print(
+			green
+				.. bold
+				.. green
+				.. checkmark
+				.. " Actual output matches expected output for data '"
+				.. input
+				.. "' part "
+				.. part
+				.. "."
+				.. reset
+		)
+	else
+		print(
+			green
+				.. bold
+				.. red
+				.. cross
+				.. " Actual output did not match expected output for data '"
+				.. input
+				.. "' part "
+				.. part
+				.. "."
+				.. reset
+		)
+	end
+
+	print("Expected:")
+	print(expected)
+	print("Got:")
+	print(result)
+end
+
 M.runPart = function(args)
 	local input_file = create_input_path(args.input)
-	local input = util.readFileAndTrim(input_file)
+	local input = util.read_file_and_trim(input_file)
 
 	local result = args.solve(input)
 	result = util.trim(tostring(result))
@@ -35,40 +72,7 @@ M.runPart = function(args)
 	end
 
 	if args.output == M.TEST then
-		local output_file = create_output_path(args.input, args.part)
-		local expected = util.readFileAndTrim(output_file)
-		if result == expected then
-			print(
-				green
-					.. bold
-					.. green
-					.. checkmark
-					.. " Actual output matches expected output for data '"
-					.. args.input
-					.. "' part "
-					.. args.part
-					.. "."
-					.. reset
-			)
-		else
-			print(
-				green
-					.. bold
-					.. red
-					.. cross
-					.. " Actual output did not match expected output for data '"
-					.. args.input
-					.. "' part "
-					.. args.part
-					.. "."
-					.. reset
-			)
-		end
-
-		print("Expected:")
-		print(expected)
-		print("Got:")
-		print(result)
+		test_output(args.input, args.part, result)
 	end
 end
 

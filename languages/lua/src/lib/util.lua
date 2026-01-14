@@ -61,20 +61,20 @@ end
 
 M.trim = trim
 
-local function readFile(path)
+local function read_file(path)
 	local f = assert(io.open(path, "r"))
 	local content = f:read("*all")
 	f:close()
 	return content
 end
 
-M.readFile = readFile
+M.readFile = read_file
 
-local function readFileAndTrim(path)
-	local content = readFile(path)
+local function read_file_and_trim(path)
+	local content = read_file(path)
 	return trim(content)
 end
 
-M.readFileAndTrim = readFileAndTrim
+M.read_file_and_trim = read_file_and_trim
 
 return M
