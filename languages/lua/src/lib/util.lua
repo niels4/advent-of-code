@@ -70,4 +70,11 @@ end
 
 M.readFile = readFile
 
+local function readFileAndTrim(path)
+	local content = readFile(path)
+	return trim(content)
+end
+
+M.readFileAndTrim = readFileAndTrim
+
 return M
