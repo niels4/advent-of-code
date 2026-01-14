@@ -4,9 +4,10 @@ local day = "day01"
 
 print("Solving " .. day)
 
+---@type AocSolveFunction
 local function part1(input)
 	print("Got input: " .. input)
-	return 43
+	return 42
 end
 
 -- local function part2(input)

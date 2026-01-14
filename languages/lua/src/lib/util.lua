@@ -2,6 +2,11 @@ local COPY_BIN = "pbcopy"
 
 local M = {}
 
+---@param value any The value to dump
+---@param opts? { indent?: string, max_depth?: number, newline?: boolean }
+---@param depth? number Current recursion depth
+---@param seen? table Tracks already visited tables to detect cycles
+---@return string
 local function dump(value, opts, depth, seen)
 	opts = opts or {}
 	depth = depth or 0
@@ -57,12 +62,16 @@ end
 
 M.dump = dump
 
-local function trim(s)
-	return s:match("^%s*(.-)%s*$")
+---@param str string
+---@return string
+local function trim(str)
+	return str:match("^%s*(.-)%s*$")
 end
 
 M.trim = trim
 
+---@param path string
+---@param content string
 local function write_file(path, content)
 	local f = assert(io.open(path, "w"))
 	f:write(content)
@@ -71,6 +80,8 @@ end
 
 M.write_file = write_file
 
+---@param path string
+---@return string
 local function read_file(path)
 	local f = assert(io.open(path, "r"))
 	local content = f:read("*all")
@@ -80,6 +91,8 @@ end
 
 M.readFile = read_file
 
+---@param path string
+---@return string
 local function read_file_and_trim(path)
 	local content = read_file(path)
 	return trim(content)
@@ -87,6 +100,7 @@ end
 
 M.read_file_and_trim = read_file_and_trim
 
+---@param str string
 local function copy_string(str)
 	local pipe = io.popen(COPY_BIN, "w")
 	if not pipe then
