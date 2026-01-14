@@ -10,6 +10,13 @@ local function create_output_path(input_name, part)
 	return output_dir .. input_name .. "_" .. part .. ".output"
 end
 
+local red = "\u{001B}[31m"
+local green = "\u{001B}[32m"
+local bold = "\u{001B}[1m"
+local reset = "\u{001B}[0m"
+local checkmark = "✓"
+local cross = "✗"
+
 local M = {}
 
 M.TEST = "test"
@@ -29,12 +36,39 @@ M.runPart = function(args)
 
 	if args.output == M.TEST then
 		local output_file = create_output_path(args.input, args.part)
-		local output = util.readFileAndTrim(output_file)
-		if output == result then
-			print("Results match!")
+		local expected = util.readFileAndTrim(output_file)
+		if result == expected then
+			print(
+				green
+					.. bold
+					.. green
+					.. checkmark
+					.. " Actual output matches expected output for data '"
+					.. args.input
+					.. "' part "
+					.. args.part
+					.. "."
+					.. reset
+			)
 		else
-			print("Results don't match!")
+			print(
+				green
+					.. bold
+					.. red
+					.. cross
+					.. " Actual output did not match expected output for data '"
+					.. args.input
+					.. "' part "
+					.. args.part
+					.. "."
+					.. reset
+			)
 		end
+
+		print("Expected:")
+		print(expected)
+		print("Got:")
+		print(result)
 	end
 end
 

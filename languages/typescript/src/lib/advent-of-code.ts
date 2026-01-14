@@ -51,11 +51,11 @@ export const testOutput = async (inputFile: string, part: AocPart, result: strin
 
   if (result === expected) {
     console.log(
-      `${green}${bold}${checkmark} Actual output matches expected output for data '${inputFile}' part ${part}${reset}.`,
+      `${green}${bold}${checkmark} Actual output matches expected output for data '${inputFile}' part ${part}.${reset}`,
     )
   } else {
     console.error(
-      `${red}${bold}${cross} Actual output did not match expected output for data '${inputFile}' part ${part}${reset}`,
+      `${red}${bold}${cross} Actual output did not match expected output for data '${inputFile}' part ${part}.${reset}`,
     )
     console.log("Expected:")
     console.log(expected)
