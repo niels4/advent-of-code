@@ -59,6 +59,11 @@ local function test_output(input, part, result)
 	print(result)
 end
 
+local function write_output(input, part, result)
+	local output_file = create_output_path(input, part)
+	util.write_file(output_file, result)
+end
+
 M.runPart = function(args)
 	local input_file = create_input_path(args.input)
 	local input = util.read_file_and_trim(input_file)
@@ -71,7 +76,9 @@ M.runPart = function(args)
 		print(result)
 	end
 
-	if args.output == M.TEST then
+	if args.output == M.WRITE then
+		write_output(args.input, args.part, result)
+	elseif args.output == M.TEST then
 		test_output(args.input, args.part, result)
 	end
 end

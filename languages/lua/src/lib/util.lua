@@ -61,6 +61,14 @@ end
 
 M.trim = trim
 
+local function write_file(path, content)
+	local f = assert(io.open(path, "w"))
+	f:write(content)
+	f:close()
+end
+
+M.write_file = write_file
+
 local function read_file(path)
 	local f = assert(io.open(path, "r"))
 	local content = f:read("*all")
