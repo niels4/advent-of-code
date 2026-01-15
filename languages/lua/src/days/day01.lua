@@ -6,7 +6,7 @@ local day = "day01"
 local DIAL_SIZE = 100
 local STARTING_POSITION = 50
 
-print("Solving " .. day)
+print("Solving " .. day .. "...")
 
 ---@param str string
 ---@return -1|1
@@ -70,11 +70,43 @@ local function part1(input)
 	return result
 end
 
+---@param turns number[]
+---@return number
+local function do_turns_part2(turns)
+	local current_pos = STARTING_POSITION
+	local zeros = 0
+	for _, turn in ipairs(turns) do
+		local prev_pos = current_pos
+		current_pos = (current_pos + turn) % DIAL_SIZE
+
+		if prev_pos + turn <= 0 then
+			-- We are turning left and either landed on 0 or rolled past it
+
+			if prev_pos ~= 0 then
+				-- If we weren't already on 0, then we'll see 0 at least once more
+				zeros = zeros + 1
+			end
+
+			-- determine how many full turns are left
+			zeros = zeros + math.floor((-turn - prev_pos) / DIAL_SIZE)
+		elseif prev_pos + turn >= DIAL_SIZE then
+			-- We are turning right and either landed on 0 or rolled past it
+			zeros = zeros + 1
+
+			-- determine how many full turns are left
+			zeros = zeros + math.floor((turn - (DIAL_SIZE - prev_pos)) / DIAL_SIZE)
+		end -- else we did not land on or roll past a 0
+	end
+
+	return zeros
+end
+
 ---@type AocSolveFunction
--- local function part2(input)
--- 	print("Part 2. Got input: " .. input)
--- 	return 44
--- end
+local function part2(input)
+	local turns = parse_input(input)
+	local result = do_turns_part2(turns)
+	return result
+end
 
 aoc.runPart({
 	input = day .. "-sample",
@@ -94,20 +126,20 @@ aoc.runPart({
 	output = aoc.TEST,
 })
 
--- aoc.runPart({
--- 	input = day .. "-sample",
--- 	part = 2,
--- 	solve = part2,
--- 	print = true,
--- 	copy = false,
--- 	output = aoc.TEST,
--- })
---
--- aoc.runPart({
--- 	input = day,
--- 	part = 2,
--- 	solve = part2,
--- 	print = true,
--- 	copy = true,
--- 	output = aoc.WRITE,
--- })
+aoc.runPart({
+	input = day .. "-sample",
+	part = 2,
+	solve = part2,
+	print = true,
+	copy = false,
+	output = aoc.TEST,
+})
+
+aoc.runPart({
+	input = day,
+	part = 2,
+	solve = part2,
+	print = true,
+	copy = false,
+	output = aoc.TEST,
+})
