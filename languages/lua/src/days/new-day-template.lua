@@ -16,28 +16,28 @@ end
 -- 	return 44
 -- end
 
-aoc.runPart({
+aoc.run_part({
 	input = day .. "-sample",
 	part = 1,
 	solve = part1,
 	output = aoc.TEST,
 })
 
--- aoc.runPart({
+-- aoc.run_part({
 -- 	input = day,
 -- 	part = 1,
 -- 	solve = part1,
 -- 	output = aoc.COPY,
 -- })
 
--- aoc.runPart({
+-- aoc.run_part({
 -- 	input = day .. "-sample",
 -- 	part = 2,
 -- 	solve = part2,
 -- 	output = aoc.TEST,
 -- })
 
--- aoc.runPart({
+-- aoc.run_part({
 -- 	input = day,
 -- 	part = 2,
 -- 	solve = part2,

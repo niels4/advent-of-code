@@ -99,28 +99,28 @@ local function part2(input)
 	return sum(invalid_ids)
 end
 
-aoc.runPart({
+aoc.run_part({
 	input = day .. "-sample",
 	part = 1,
 	solve = part1,
 	output = aoc.TEST,
 })
 
-aoc.runPart({
+aoc.run_part({
 	input = day,
 	part = 1,
 	solve = part1,
 	output = aoc.TEST,
 })
 
-aoc.runPart({
+aoc.run_part({
 	input = day .. "-sample",
 	part = 2,
 	solve = part2,
 	output = aoc.TEST,
 })
 
-aoc.runPart({
+aoc.run_part({
 	input = day,
 	part = 2,
 	solve = part2,

@@ -35,22 +35,6 @@ local function parse_input(input)
 	return turns
 end
 
--- const doTurnsPart1 = (turns: DialTurn[]): Integer => {
---   let currentPos = STARTING_POSITION
---   let zeros = 0
---
---   turns.forEach((turn) => {
---     const newPos = (currentPos + turn) % DIAL_SIZE
---     currentPos = newPos >= 0 ? newPos : DIAL_SIZE + newPos
---
---     if (currentPos === 0) {
---       zeros++
---     }
---   })
---
---   return zeros
--- }
-
 ---@param turns integer[]
 ---@return integer
 local function do_turns(turns)
@@ -110,28 +94,28 @@ local function part2(input)
 	return result
 end
 
-aoc.runPart({
+aoc.run_part({
 	input = day .. "-sample",
 	part = 1,
 	solve = part1,
 	output = aoc.TEST,
 })
 
-aoc.runPart({
+aoc.run_part({
 	input = day,
 	part = 1,
 	solve = part1,
 	output = aoc.TEST,
 })
 
-aoc.runPart({
+aoc.run_part({
 	input = day .. "-sample",
 	part = 2,
 	solve = part2,
 	output = aoc.TEST,
 })
 
-aoc.runPart({
+aoc.run_part({
 	input = day,
 	part = 2,
 	solve = part2,

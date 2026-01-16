@@ -71,7 +71,7 @@ end
 ---@field output? OutputOption
 
 ---@param args RunPartArgs
-M.runPart = function(args)
+M.run_part = function(args)
 	local input_file = create_input_path(args.input)
 	local input = util.read_file_and_trim(input_file)
 
