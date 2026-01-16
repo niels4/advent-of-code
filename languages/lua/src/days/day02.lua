@@ -9,7 +9,7 @@ local is_odd, is_divisible_by = mu.is_odd, mu.is_divisible_by
 
 local day = "day02"
 
-print("Solving " .. day .. "...")
+print("Solving " .. day .. "...\n")
 
 ---@class Range
 ---@field begin integer

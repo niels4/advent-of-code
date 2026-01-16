@@ -8,7 +8,7 @@ local day = "day01"
 local DIAL_SIZE = 100
 local STARTING_POSITION = 50
 
-print("Solving " .. day .. "...")
+print("Solving " .. day .. "...\n")
 
 ---@param str string
 ---@return -1|1

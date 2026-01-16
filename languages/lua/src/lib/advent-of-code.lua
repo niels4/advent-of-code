@@ -94,16 +94,17 @@ M.run_part = function(args)
 	elseif args.output == M.TEST then
 		local expected = get_expected_output(args.input, args.part)
 		if result == expected then
-			print(green .. bold .. green .. checkmark .. " Expected result matches " .. run_title .. reset)
+			print(bold .. green .. checkmark .. " Expected result matches " .. run_title .. reset)
+			print(result)
 		else
-			print(green .. bold .. red .. cross .. " Expected result does NOT match " .. run_title .. reset)
+			print(bold .. red .. cross .. " Expected result does NOT match " .. run_title .. reset)
+			print("Expected:")
+			print(expected)
+			print("Got:")
+			print(result)
 		end
-
-		print("Expected:")
-		print(expected)
-		print("Got:")
-		print(result)
 	end
+	print()
 end
 
 return M
