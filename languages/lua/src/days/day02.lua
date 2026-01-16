@@ -5,15 +5,15 @@ local mu = require("lib.math") -- math utils
 
 local sum = iterator.sum
 local split = parse.split
-local isOdd = mu.isOdd
+local is_odd, is_divisible_by = mu.is_odd, mu.is_divisible_by
 
 local day = "day02"
 
 print("Solving " .. day .. "...")
 
 ---@class Range
----@field begin number
----@field finish number
+---@field begin integer
+---@field finish integer
 
 ---@param str string
 ---@return Range
@@ -38,11 +38,11 @@ local function parse_input(str)
 	return result
 end
 
----@param id number
+---@param id integer
 ---@return boolean
 local function is_invalid_id(id)
 	local id_str = tostring(id)
-	if isOdd(#id_str) then
+	if is_odd(#id_str) then
 		return false
 	end
 	local mid_index = #id_str / 2
@@ -51,14 +51,33 @@ local function is_invalid_id(id)
 	return first == second
 end
 
+---@param id integer
+---@return boolean
+local function is_invalid_id_part2(id)
+	local id_str = tostring(id)
+	for seq_length = 1, math.floor(#id_str / 2), 1 do
+		if not is_divisible_by(#id_str, seq_length) then
+			goto continue
+		end
+		local seq = id_str:sub(0, seq_length)
+		local seq_repeat = seq:rep(#id_str / seq_length)
+		if seq_repeat == id_str then
+			return true
+		end
+		::continue::
+	end
+	return false
+end
+
 ---@param ranges Range[]
+---@param is_invalid function (integer) -> boolean
 ---@return number[]
-local function find_invalid_ids(ranges)
+local function find_invalid_ids(ranges, is_invalid)
 	local result = {}
 	for _, range in ipairs(ranges) do
 		local begin, finish = range.begin, range.finish
 		for nextId = begin, finish, 1 do
-			if is_invalid_id(nextId) then
+			if is_invalid(nextId) then
 				table.insert(result, nextId)
 			end
 		end
@@ -69,15 +88,17 @@ end
 ---@type AocSolveFunction
 local function part1(input)
 	local ranges = parse_input(input)
-	local invalid_ids = find_invalid_ids(ranges)
+	local invalid_ids = find_invalid_ids(ranges, is_invalid_id)
 	return sum(invalid_ids)
 end
 
 ---@type AocSolveFunction
--- local function part2(input)
--- 	print("Part 2. Got input: " .. input)
--- 	return 44
--- end
+local function part2(input)
+	local ranges = parse_input(input)
+	local invalid_ids = find_invalid_ids(ranges, is_invalid_id_part2)
+
+	return sum(invalid_ids)
+end
 
 aoc.runPart({
 	input = day .. "-sample",
@@ -88,29 +109,29 @@ aoc.runPart({
 	output = aoc.TEST,
 })
 
--- aoc.runPart({
--- 	input = day,
--- 	part = 1,
--- 	solve = part1,
--- 	print = true,
--- 	copy = true,
--- 	output = aoc.WRITE,
--- })
+aoc.runPart({
+	input = day,
+	part = 1,
+	solve = part1,
+	print = false,
+	copy = false,
+	output = aoc.TEST,
+})
+
+aoc.runPart({
+	input = day .. "-sample",
+	part = 2,
+	solve = part2,
+	print = true,
+	copy = false,
+	output = aoc.TEST,
+})
 
 -- aoc.runPart({
--- 	input = day .. "-sample",
+-- 	input = day,
 -- 	part = 2,
 -- 	solve = part2,
 -- 	print = false,
 -- 	copy = false,
 -- 	output = aoc.TEST,
--- })
-
--- aoc.runPart({
--- 	input = day,
--- 	part = 2,
--- 	solve = part2,
--- 	print = true,
--- 	copy = true,
--- 	output = aoc.WRITE,
 -- })
