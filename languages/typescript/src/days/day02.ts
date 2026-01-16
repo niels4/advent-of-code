@@ -24,20 +24,26 @@ const parseInput = (input: string): Range[] => {
   return input.split(",").map(parseRange)
 }
 
-const findInvalidIds = (ranges: Range[]): number[] => {
+type IsInvalidTest = (id: Integer) => boolean
+
+const isInvalidIdPart1: IsInvalidTest = (id) => {
+  const idStr = String(id)
+  if (!isEven(idStr.length)) {
+    return false
+  }
+  const midIndex = idStr.length / 2
+  const first = idStr.substring(0, midIndex)
+  const second = idStr.substring(midIndex)
+  return first === second
+}
+
+const findInvalidIds = (ranges: Range[], isInvalid: IsInvalidTest): Integer[] => {
   const invalidIds: number[] = []
 
   ranges.forEach(({ start, end }) => {
-    for (let idNum = start; idNum <= end; idNum++) {
-      const idStr = String(idNum)
-      if (!isEven(idStr.length)) {
-        continue
-      }
-      const midIndex = idStr.length / 2
-      const first = idStr.substring(0, midIndex)
-      const second = idStr.substring(midIndex)
-      if (first === second) {
-        invalidIds.push(idNum)
+    for (let id = start; id <= end; id++) {
+      if (isInvalid(id)) {
+        invalidIds.push(id)
       }
     }
   })
@@ -47,37 +53,30 @@ const findInvalidIds = (ranges: Range[]): number[] => {
 
 const part1 = (input: string) => {
   const ranges = parseInput(input)
-  const ids = findInvalidIds(ranges)
+  const ids = findInvalidIds(ranges, isInvalidIdPart1)
   return sum(ids)
 }
 
-const findInvalidIdsPart2 = (ranges: Range[]): number[] => {
-  const invalidIds: number[] = []
+const isInvalidIdPart2: IsInvalidTest = (id) => {
+  const idStr = String(id)
 
-  ranges.forEach(({ start, end }) => {
-    for (let idNum = start; idNum <= end; idNum++) {
-      const idStr = String(idNum)
-
-      for (let seqLength = 1; seqLength <= Math.floor(idStr.length / 2); seqLength++) {
-        if (!isDivisibleBy(idStr.length, seqLength)) {
-          continue
-        }
-        const nextSeq = idStr.substring(0, seqLength)
-        const nextSeqRepeated = nextSeq.repeat(idStr.length / seqLength)
-        if (nextSeqRepeated === idStr) {
-          invalidIds.push(idNum)
-          break
-        }
-      }
+  for (let seqLength = 1; seqLength <= Math.floor(idStr.length / 2); seqLength++) {
+    if (!isDivisibleBy(idStr.length, seqLength)) {
+      continue
     }
-  })
+    const nextSeq = idStr.substring(0, seqLength)
+    const nextSeqRepeated = nextSeq.repeat(idStr.length / seqLength)
+    if (nextSeqRepeated === idStr) {
+      return true
+    }
+  }
 
-  return invalidIds
+  return false
 }
 
 const part2 = (input: string) => {
   const ranges = parseInput(input)
-  const ids = findInvalidIdsPart2(ranges)
+  const ids = findInvalidIds(ranges, isInvalidIdPart2)
   return sum(ids)
 }
 
