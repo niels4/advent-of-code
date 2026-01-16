@@ -2,7 +2,7 @@ local aoc = require("lib.advent-of-code")
 
 local day = "day00"
 
-print("Solving " .. day)
+print("Solving " .. day .. "...")
 
 ---@type AocSolveFunction
 local function part1(input)
