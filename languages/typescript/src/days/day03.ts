@@ -56,19 +56,17 @@ const NUM_BATTERIES = 12
 
 const findLargestJoltagePart2 = (bank: BatteryBank): Joltage => {
   const batteries: Joltage[] = []
-  let currentMaxJoltage = 0
-  let currentMaxJoltageIndex = -1
+  let prevBatteryIndex = -1
 
   for (let currentBatteryIndex = 0; currentBatteryIndex < NUM_BATTERIES; currentBatteryIndex++) {
-    for (
-      let searchIndex = currentMaxJoltageIndex + 1;
-      searchIndex < bank.length - (NUM_BATTERIES - 1 - currentBatteryIndex);
-      searchIndex++
-    ) {
-      const currentJoltage = bank[searchIndex]
-      if (currentJoltage > currentMaxJoltage) {
-        currentMaxJoltage = currentJoltage
-        currentMaxJoltageIndex = searchIndex
+    let currentMaxJoltage = 0
+    const maxSearchIndex = bank.length - (NUM_BATTERIES - 1 - currentBatteryIndex)
+
+    for (let searchIndex = prevBatteryIndex + 1; searchIndex < maxSearchIndex; searchIndex++) {
+      const joltage = bank[searchIndex]
+      if (joltage > currentMaxJoltage) {
+        currentMaxJoltage = joltage
+        prevBatteryIndex = searchIndex
       }
       if (currentMaxJoltage === MAX_JOLTAGE) {
         break
@@ -76,7 +74,6 @@ const findLargestJoltagePart2 = (bank: BatteryBank): Joltage => {
     }
 
     batteries.push(currentMaxJoltage)
-    currentMaxJoltage = 0
   }
 
   return Number(batteries.map(String).join(""))
