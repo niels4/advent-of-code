@@ -14,4 +14,19 @@ end
 
 M.sum = sum
 
+---@param list any[]
+---@param func function (any) -> any
+---@return any[]
+local function map(list, func)
+	local result = {}
+
+	for _, value in ipairs(list) do
+		table.insert(result, func(value))
+	end
+
+	return result
+end
+
+M.map = map
+
 return M

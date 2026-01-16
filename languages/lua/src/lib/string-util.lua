@@ -35,4 +35,13 @@ end
 
 M.trim = trim
 
+---@param str string
+---@param index integer
+---@return string
+local function char_at(str, index)
+	return str:sub(index, index)
+end
+
+M.char_at = char_at
+
 return M
