@@ -70,11 +70,42 @@ local function part1(input)
 	return sum(joltages)
 end
 
+local NUM_BATTERIES = 12
+
+---@param bank BatteryBank
+---@return integer
+local function find_largest_joltage_part2(bank)
+	local joltages = {}
+	local prev_battery_index = 0
+
+	for current_battery_index = 1, NUM_BATTERIES, 1 do
+		local current_max_joltage = 0
+		local max_search_index = #bank - (NUM_BATTERIES - current_battery_index)
+
+		for search_index = prev_battery_index + 1, max_search_index, 1 do
+			local joltage = bank[search_index]
+			if joltage > current_max_joltage then
+				current_max_joltage = joltage
+				prev_battery_index = search_index
+			end
+			if current_max_joltage >= MAX_JOLTAGE then
+				break
+			end
+		end
+
+		table.insert(joltages, current_max_joltage)
+	end
+
+	local max_joltage_strs = map(joltages, tostring)
+	return parse.int(table.concat(max_joltage_strs))
+end
+
 ---@type AocSolveFunction
--- local function part2(input)
--- 	print("Part 2. Got input: " .. input)
--- 	return 44
--- end
+local function part2(input)
+	local banks = parse_input(input)
+	local joltages = map(banks, find_largest_joltage_part2)
+	return sum(joltages)
+end
 
 aoc.run_part({
 	input = day .. "-sample",
@@ -90,16 +121,16 @@ aoc.run_part({
 	output = aoc.TEST,
 })
 
--- aoc.run_part({
--- 	input = day .. "-sample",
--- 	part = 2,
--- 	solve = part2,
--- 	output = aoc.TEST,
--- })
+aoc.run_part({
+	input = day .. "-sample",
+	part = 2,
+	solve = part2,
+	output = aoc.TEST,
+})
 
--- aoc.run_part({
--- 	input = day,
--- 	part = 2,
--- 	solve = part2,
--- 	output = aoc.COPY,
--- })
+aoc.run_part({
+	input = day,
+	part = 2,
+	solve = part2,
+	output = aoc.TEST,
+})
