@@ -5,6 +5,8 @@ import { parseInteger, type Integer } from "#src/lib/parse.ts"
 
 const day = "day02"
 
+console.log(`Solving ${day}...\n`)
+
 type Range = {
   start: Integer
   end: Integer
@@ -83,8 +85,6 @@ await runPart({
   input: `${day}-sample`,
   part: 1,
   solve: part1,
-  print: true,
-  copy: false,
   output: "test",
 })
 
@@ -92,8 +92,6 @@ await runPart({
   input: `${day}`,
   part: 1,
   solve: part1,
-  print: true,
-  copy: false,
   output: "test",
 })
 
@@ -101,8 +99,6 @@ await runPart({
   input: `${day}-sample`,
   part: 2,
   solve: part2,
-  print: true,
-  copy: false,
   output: "test",
 })
 
@@ -110,7 +106,5 @@ await runPart({
   input: `${day}`,
   part: 2,
   solve: part2,
-  print: true,
-  copy: false,
   output: "test",
 })

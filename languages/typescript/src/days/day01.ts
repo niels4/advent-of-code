@@ -4,7 +4,7 @@ import { type Integer, parseInteger } from "#src/lib/parse.ts"
 
 const day = "day01"
 
-console.log(`Solving for ${day}...`)
+console.log(`Solving ${day}...\n`)
 
 const DIAL_SIZE = 100
 const STARTING_POSITION = 50
@@ -91,8 +91,6 @@ await runPart({
   input: `${day}-sample`,
   part: 1,
   solve: part1,
-  print: true,
-  copy: false,
   output: "test",
 })
 
@@ -100,8 +98,6 @@ await runPart({
   input: `${day}`,
   part: 1,
   solve: part1,
-  print: true,
-  copy: false,
   output: "test",
 })
 
@@ -109,8 +105,6 @@ await runPart({
   input: `${day}-sample`,
   part: 2,
   solve: part2,
-  print: true,
-  copy: false,
   output: "test",
 })
 
@@ -118,7 +112,5 @@ await runPart({
   input: `${day}`,
   part: 2,
   solve: part2,
-  print: true,
-  copy: false,
   output: "test",
 })

@@ -12,7 +12,7 @@ global.inspect = (obj: any) => {
 }
 
 export type AocPart = 1 | 2
-export type WriteOrTest = "write" | "test"
+export type OutputOption = "print" | "copy" | "write" | "test"
 export type AocSolveFunction = (input: string) => string | number
 
 const DATA_DIR = path.join("..", "..", "data")
@@ -35,67 +35,64 @@ const writeOutput = async (inputFile: string, part: AocPart, result: string) => 
   } catch (e) {
     console.log("Error writing to file:", e)
   }
-  console.log(`Writing result for input ${inputFile} part ${part} to file.`)
 }
 
-export const testOutput = async (inputFile: string, part: AocPart, result: string) => {
+export const getExpectedOutput = async (inputFile: string, part: AocPart) => {
   const outputFile = outputFilePath(inputFile, part)
   let expected: string
   try {
     expected = (await readFile(outputFile)).toString().trim()
   } catch (e) {
-    console.log(`Could not read output file at ${outputFile}: ${e}`)
-    return
+    throw new Error(`Could not read output file at ${outputFile}: ${e}`)
   }
 
-  if (result === expected) {
-    console.log(
-      `${green}${bold}${checkmark} Actual output matches expected output for data '${inputFile}' part ${part}.${reset}`,
-    )
-  } else {
-    console.error(
-      `${red}${bold}${cross} Actual output did not match expected output for data '${inputFile}' part ${part}.${reset}`,
-    )
-    console.log("Expected:")
-    console.log(expected)
-    console.log("Got:")
-    console.log(result)
-  }
+  return expected
 }
 
 export type RunPartArgs = {
   input: string
   part: AocPart
   solve: AocSolveFunction
-  print?: boolean
-  copy?: boolean
-  output?: WriteOrTest
+  output?: OutputOption
 }
 
-export const runPart = async ({
-  input: inputFile,
-  part,
-  solve,
-  print = false,
-  copy = false,
-  output,
-}: RunPartArgs) => {
+export const runPart = async ({ input: inputFile, part, solve, output = "print" }: RunPartArgs) => {
   const inputData = await readFile(inputFilePath(inputFile))
   const input = inputData.toString().trim()
   const result = String(solve(input)).trim()
 
-  if (print) {
-    console.log(`Result for input ${inputFile} part ${part}:`)
-    console.log(result)
-  }
+  const runTitle = `output for input '${inputFile}' part ${part}:`
 
-  if (copy) {
-    await copyString(result)
-  }
+  switch (output) {
+    case "print":
+      console.log(`Printing ${runTitle}`)
+      console.log(result)
+      break
+    case "copy":
+      console.log(`Copying ${runTitle}`)
+      console.log(result)
+      await copyString(result)
+      break
+    case "write":
+      console.log(`Writing to file ${runTitle}`)
+      console.log(result)
+      await writeOutput(inputFile, part, result)
+      break
+    case "test": {
+      const expected = await getExpectedOutput(inputFile, part)
 
-  if (output === "write") {
-    await writeOutput(inputFile, part, result)
-  } else if (output === "test") {
-    await testOutput(inputFile, part, result)
+      if (result === expected) {
+        console.log(`${green}${bold}${checkmark} Expected result matches ${runTitle}${reset}`)
+        console.log(result)
+      } else {
+        console.error(`${red}${bold}${cross} Expected result does NOT match ${runTitle}${reset}`)
+        console.log("Expected:")
+        console.log(expected)
+        console.log("Got:")
+        console.log(result)
+      }
+      break
+    }
   }
+  console.log()
 }

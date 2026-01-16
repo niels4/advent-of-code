@@ -2,7 +2,7 @@ import { runPart } from "#src/lib/advent-of-code.ts"
 
 const day = "day04"
 
-console.log(`Solving for ${day}...`)
+console.log(`Solving ${day}...\n`)
 
 const ROLL = "@"
 const EMPTY = "."
@@ -87,8 +87,6 @@ await runPart({
   input: `${day}-sample`,
   part: 1,
   solve: part1,
-  print: true,
-  copy: false,
   output: "test",
 })
 
@@ -96,8 +94,6 @@ await runPart({
   input: `${day}`,
   part: 1,
   solve: part1,
-  print: true,
-  copy: false,
   output: "test",
 })
 
@@ -105,8 +101,6 @@ await runPart({
   input: `${day}-sample`,
   part: 2,
   solve: part2,
-  print: true,
-  copy: false,
   output: "test",
 })
 
@@ -114,7 +108,5 @@ await runPart({
   input: `${day}`,
   part: 2,
   solve: part2,
-  print: true,
-  copy: false,
   output: "test",
 })
