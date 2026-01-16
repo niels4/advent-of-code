@@ -1,5 +1,6 @@
 local aoc = require("lib.advent-of-code")
 local su = require("lib.string-util")
+local parse = require("lib.parse")
 
 local split = su.split
 
@@ -28,7 +29,7 @@ local function parse_input(input)
 	local turns = {}
 	for _, line in ipairs(lines) do
 		local direction = parse_direction(line:sub(1, 1))
-		local magnitude = tonumber(line:sub(2))
+		local magnitude = parse.int(line:sub(2))
 		local turn = direction * magnitude
 		table.insert(turns, turn)
 	end

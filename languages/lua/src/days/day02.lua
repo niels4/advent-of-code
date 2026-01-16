@@ -1,9 +1,10 @@
 local aoc = require("lib.advent-of-code")
 local iterator = require("lib.iterator")
+local parse = require("lib.parse")
 local su = require("lib.string-util")
 local mu = require("lib.math-util")
 
-local sum = iterator.sum
+local sum, map = iterator.sum, iterator.map
 local split = su.split
 local is_odd, is_divisible_by = mu.is_odd, mu.is_divisible_by
 
@@ -20,8 +21,8 @@ print("Solving " .. day .. "...\n")
 local function parse_range(str)
 	local rangeParts = split(str, "-")
 	return {
-		begin = tonumber(rangeParts[1]),
-		finish = tonumber(rangeParts[2]),
+		begin = parse.int(rangeParts[1]),
+		finish = parse.int(rangeParts[2]),
 	}
 end
 
@@ -29,13 +30,7 @@ end
 ---@return Range[]
 local function parse_input(str)
 	local range_strs = split(str, ",")
-	local result = {}
-
-	for _, range_str in ipairs(range_strs) do
-		table.insert(result, parse_range(range_str))
-	end
-
-	return result
+	return map(range_strs, parse_range)
 end
 
 ---@param id integer
