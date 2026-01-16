@@ -1,4 +1,7 @@
 local util = require("lib.util")
+local su = require("lib.string-util")
+
+local trim = su.trim
 
 ---@alias AocPart 1|2
 ---@alias OutputOption '"print"'|'"copy"'|'"write"'|'"test"'
@@ -65,8 +68,6 @@ end
 ---@field input string
 ---@field part AocPart
 ---@field solve AocSolveFunction
----@field print? boolean
----@field copy? boolean
 ---@field output? OutputOption
 
 ---@param args RunPartArgs
@@ -75,7 +76,7 @@ M.runPart = function(args)
 	local input = util.read_file_and_trim(input_file)
 
 	local result = args.solve(input)
-	result = util.trim(tostring(result))
+	result = trim(tostring(result))
 
 	local run_title = "output for input '" .. args.input .. "' part " .. args.part .. ":"
 

@@ -1,3 +1,7 @@
+local su = require("lib.string-util")
+
+local trim = su.trim
+
 local COPY_BIN = "pbcopy"
 
 local M = {}
@@ -61,14 +65,6 @@ local function dump(value, opts, depth, seen)
 end
 
 M.dump = dump
-
----@param str string
----@return string
-local function trim(str)
-	return str:match("^%s*(.-)%s*$")
-end
-
-M.trim = trim
 
 ---@param path string
 ---@param content string

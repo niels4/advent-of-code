@@ -1,5 +1,7 @@
 local aoc = require("lib.advent-of-code")
-local p = require("lib.parse")
+local su = require("lib.string-util")
+
+local split = su.split
 
 local day = "day01"
 
@@ -22,7 +24,7 @@ end
 
 ---@return integer[]
 local function parse_input(input)
-	local lines = p.split(input, "\n")
+	local lines = split(input, "\n")
 	local turns = {}
 	for _, line in ipairs(lines) do
 		local direction = parse_direction(line:sub(1, 1))

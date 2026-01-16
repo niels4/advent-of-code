@@ -1,10 +1,10 @@
 local aoc = require("lib.advent-of-code")
-local parse = require("lib.parse")
 local iterator = require("lib.iterator")
-local mu = require("lib.math") -- math utils
+local su = require("lib.string-util")
+local mu = require("lib.math-util")
 
 local sum = iterator.sum
-local split = parse.split
+local split = su.split
 local is_odd, is_divisible_by = mu.is_odd, mu.is_divisible_by
 
 local day = "day02"

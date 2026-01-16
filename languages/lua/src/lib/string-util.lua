@@ -27,4 +27,12 @@ end
 
 M.split = split
 
+---@param str string
+---@return string
+local function trim(str)
+	return str:match("^%s*(.-)%s*$")
+end
+
+M.trim = trim
+
 return M
