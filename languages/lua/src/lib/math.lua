@@ -3,26 +3,26 @@ local M = {}
 ---@param num number
 ---@param div number
 ---@return boolean
-local function isDivisibleBy(num, div)
+local function is_divisible_by(num, div)
 	return (num % div) == 0
 end
 
-M.isDivisibleBy = isDivisibleBy
+M.is_divisible_by = is_divisible_by
 
 ---@param num number
 ---@return boolean
-local function isEven(num)
-	return isDivisibleBy(num, 2)
+local function is_even(num)
+	return is_divisible_by(num, 2)
 end
 
-M.isEven = isEven
+M.is_even = is_even
 
 ---@param num number
 ---@return boolean
-local function isOdd(num)
-	return not isEven(num)
+local function is_odd(num)
+	return not is_even(num)
 end
 
-M.isOdd = isOdd
+M.is_odd = is_odd
 
 return M
