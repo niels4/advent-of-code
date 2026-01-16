@@ -1,7 +1,7 @@
 local util = require("lib.util")
 
 ---@alias AocPart 1|2
----@alias WriteOrTest '"write"'|'"test"'
+---@alias OutputOption '"print"'|'"copy"'|'"write"'|'"test"'
 ---@alias AocSolveFunction fun(input: string): string|number
 
 local data_dir = "../../data/"
@@ -35,49 +35,22 @@ local cross = "✗"
 
 local M = {}
 
----@type WriteOrTest
-M.TEST = "test"
----@type WriteOrTest
+---@type OutputOption
+M.PRINT = "print"
+---@type OutputOption
+M.COPY = "copy"
+---@type OutputOption
 M.WRITE = "write"
+---@type OutputOption
+M.TEST = "test"
 
 ---@param input string
 ---@param part AocPart
----@param result string
-local function test_output(input, part, result)
+---@return string
+local function get_expected_output(input, part)
 	local output_file = create_output_path(input, part)
 	local expected = util.read_file_and_trim(output_file)
-	if result == expected then
-		print(
-			green
-				.. bold
-				.. green
-				.. checkmark
-				.. " Actual output matches expected output for data '"
-				.. input
-				.. "' part "
-				.. part
-				.. "."
-				.. reset
-		)
-	else
-		print(
-			green
-				.. bold
-				.. red
-				.. cross
-				.. " Actual output did not match expected output for data '"
-				.. input
-				.. "' part "
-				.. part
-				.. "."
-				.. reset
-		)
-	end
-
-	print("Expected:")
-	print(expected)
-	print("Got:")
-	print(result)
+	return expected
 end
 
 ---@param input string
@@ -94,7 +67,7 @@ end
 ---@field solve AocSolveFunction
 ---@field print? boolean
 ---@field copy? boolean
----@field output? WriteOrTest
+---@field output? OutputOption
 
 ---@param args RunPartArgs
 M.runPart = function(args)
@@ -104,19 +77,31 @@ M.runPart = function(args)
 	local result = args.solve(input)
 	result = util.trim(tostring(result))
 
-	if args.print then
-		print("Result for input " .. args.input .. " part " .. args.part .. ":")
+	local run_title = "output for input '" .. args.input .. "' part " .. args.part .. ":"
+
+	if args.output == M.PRINT then
+		print("Printing " .. run_title)
 		print(result)
-	end
-
-	if args.copy then
+	elseif args.output == M.COPY then
+		print("Copying " .. run_title)
+		print(result)
 		util.copy_string(result)
-	end
-
-	if args.output == M.WRITE then
+	elseif args.output == M.WRITE then
+		print("Writing to file " .. run_title)
+		print(result)
 		write_output(args.input, args.part, result)
 	elseif args.output == M.TEST then
-		test_output(args.input, args.part, result)
+		local expected = get_expected_output(args.input, args.part)
+		if result == expected then
+			print(green .. bold .. green .. checkmark .. " Expected result matches " .. run_title .. reset)
+		else
+			print(green .. bold .. red .. cross .. " Expected result does NOT match " .. run_title .. reset)
+		end
+
+		print("Expected:")
+		print(expected)
+		print("Got:")
+		print(result)
 	end
 end
 

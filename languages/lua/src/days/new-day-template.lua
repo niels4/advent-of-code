@@ -20,8 +20,6 @@ aoc.runPart({
 	input = day .. "-sample",
 	part = 1,
 	solve = part1,
-	print = true,
-	copy = false,
 	output = aoc.TEST,
 })
 
@@ -29,17 +27,13 @@ aoc.runPart({
 -- 	input = day,
 -- 	part = 1,
 -- 	solve = part1,
--- 	print = true,
--- 	copy = true,
--- 	output = aoc.WRITE,
+-- 	output = aoc.COPY,
 -- })
 
 -- aoc.runPart({
 -- 	input = day .. "-sample",
 -- 	part = 2,
 -- 	solve = part2,
--- 	print = true,
--- 	copy = false,
 -- 	output = aoc.TEST,
 -- })
 
@@ -47,7 +41,5 @@ aoc.runPart({
 -- 	input = day,
 -- 	part = 2,
 -- 	solve = part2,
--- 	print = true,
--- 	copy = true,
--- 	output = aoc.WRITE,
+-- 	output = aoc.COPY,
 -- })

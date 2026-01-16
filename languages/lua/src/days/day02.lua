@@ -96,7 +96,6 @@ end
 local function part2(input)
 	local ranges = parse_input(input)
 	local invalid_ids = find_invalid_ids(ranges, is_invalid_id_part2)
-
 	return sum(invalid_ids)
 end
 
@@ -104,8 +103,6 @@ aoc.runPart({
 	input = day .. "-sample",
 	part = 1,
 	solve = part1,
-	print = false,
-	copy = false,
 	output = aoc.TEST,
 })
 
@@ -113,8 +110,6 @@ aoc.runPart({
 	input = day,
 	part = 1,
 	solve = part1,
-	print = false,
-	copy = false,
 	output = aoc.TEST,
 })
 
@@ -122,16 +117,12 @@ aoc.runPart({
 	input = day .. "-sample",
 	part = 2,
 	solve = part2,
-	print = true,
-	copy = false,
 	output = aoc.TEST,
 })
 
--- aoc.runPart({
--- 	input = day,
--- 	part = 2,
--- 	solve = part2,
--- 	print = false,
--- 	copy = false,
--- 	output = aoc.TEST,
--- })
+aoc.runPart({
+	input = day,
+	part = 2,
+	solve = part2,
+	output = aoc.TEST,
+})

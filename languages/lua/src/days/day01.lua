@@ -20,7 +20,7 @@ local function parse_direction(str)
 	error("Could not parse direction: " .. str)
 end
 
----@return number[]
+---@return integer[]
 local function parse_input(input)
 	local lines = p.split(input, "\n")
 	local turns = {}
@@ -49,8 +49,8 @@ end
 --   return zeros
 -- }
 
----@param turns number[]
----@return number
+---@param turns integer[]
+---@return integer
 local function do_turns(turns)
 	local current_pos = STARTING_POSITION
 	local zeros = 0
@@ -70,8 +70,8 @@ local function part1(input)
 	return result
 end
 
----@param turns number[]
----@return number
+---@param turns integer[]
+---@return integer
 local function do_turns_part2(turns)
 	local current_pos = STARTING_POSITION
 	local zeros = 0
@@ -112,8 +112,6 @@ aoc.runPart({
 	input = day .. "-sample",
 	part = 1,
 	solve = part1,
-	print = true,
-	copy = false,
 	output = aoc.TEST,
 })
 
@@ -121,8 +119,6 @@ aoc.runPart({
 	input = day,
 	part = 1,
 	solve = part1,
-	print = true,
-	copy = false,
 	output = aoc.TEST,
 })
 
@@ -130,8 +126,6 @@ aoc.runPart({
 	input = day .. "-sample",
 	part = 2,
 	solve = part2,
-	print = true,
-	copy = false,
 	output = aoc.TEST,
 })
 
@@ -139,7 +133,5 @@ aoc.runPart({
 	input = day,
 	part = 2,
 	solve = part2,
-	print = true,
-	copy = false,
 	output = aoc.TEST,
 })
