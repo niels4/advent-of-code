@@ -41,7 +41,7 @@ local function is_invalid_id(id)
 		return false
 	end
 	local mid_index = #id_str / 2
-	local first = id_str:sub(0, mid_index)
+	local first = id_str:sub(1, mid_index)
 	local second = id_str:sub(mid_index + 1)
 	return first == second
 end
@@ -54,7 +54,7 @@ local function is_invalid_id_part2(id)
 		if not is_divisible_by(#id_str, seq_length) then
 			goto continue
 		end
-		local seq = id_str:sub(0, seq_length)
+		local seq = id_str:sub(1, seq_length)
 		local seq_repeat = seq:rep(#id_str / seq_length)
 		if seq_repeat == id_str then
 			return true
