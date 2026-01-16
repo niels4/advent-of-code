@@ -76,7 +76,10 @@ M.run_part = function(args)
 	local input = util.read_file_and_trim(input_file)
 
 	local result = args.solve(input)
-	result = trim(tostring(result))
+	if type(result) == "number" then
+		result = string.format("%.16g", result)
+	end
+	result = trim(result)
 
 	local run_title = "output for input '" .. args.input .. "' part " .. args.part .. ":"
 
