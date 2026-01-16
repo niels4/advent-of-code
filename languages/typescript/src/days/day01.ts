@@ -1,6 +1,6 @@
 import { runPart } from "#src/lib/advent-of-code.ts"
-import { modulo } from "#src/lib/math.ts"
-import { type Integer, parseInteger } from "#src/lib/parsing.ts"
+import { modulo } from "#src/lib/math-util.ts"
+import { type Integer, parseInteger } from "#src/lib/parse.ts"
 
 const day = "day01"
 

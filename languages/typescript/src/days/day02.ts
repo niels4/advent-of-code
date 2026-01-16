@@ -1,7 +1,7 @@
 import { runPart } from "#src/lib/advent-of-code.ts"
 import { sum } from "#src/lib/iterator.ts"
-import { isDivisibleBy, isEven } from "#src/lib/math.ts"
-import { parseInteger, type Integer } from "#src/lib/parsing.ts"
+import { isDivisibleBy, isEven } from "#src/lib/math-util.ts"
+import { parseInteger, type Integer } from "#src/lib/parse.ts"
 
 const day = "day02"
 
