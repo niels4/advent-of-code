@@ -23,7 +23,6 @@ local function create_output_path(input_name, part)
 	return output_dir .. input_name .. "_" .. part .. ".output"
 end
 
----@diagnostic disable-next-line: lowercase-global
 ---@param thing any
 function _G.inspect(thing)
 	print(util.dump(thing))

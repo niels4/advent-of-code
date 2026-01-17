@@ -85,7 +85,7 @@ local function read_file(path)
 	return content
 end
 
-M.readFile = read_file
+M.read_file = read_file
 
 ---@param path string
 ---@return string

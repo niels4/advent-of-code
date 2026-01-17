@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+
+lua-language-server --check="." --configpath=".luarc.json" --checklevel="Hint" 2>/dev/null

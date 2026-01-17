@@ -19,10 +19,10 @@ print("Solving " .. day .. "...\n")
 ---@param str string
 ---@return Range
 local function parse_range(str)
-	local rangeParts = split(str, "-")
+	local range_parts = split(str, "-")
 	return {
-		begin = parse.int(rangeParts[1]),
-		finish = parse.int(rangeParts[2]),
+		begin = parse.int(range_parts[1]),
+		finish = parse.int(range_parts[2]),
 	}
 end
 
