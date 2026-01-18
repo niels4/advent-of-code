@@ -46,21 +46,27 @@ M.WRITE = "write"
 ---@type OutputOption
 M.TEST = "test"
 
----@param input string
----@param part AocPart
+---@param input_file string
 ---@return string
-local function get_expected_output(input, part)
-	local output_file = create_output_path(input, part)
-	local expected = util.read_file_and_trim(output_file)
-	return expected
+local function read_input(input_file)
+	local input_file_path = create_input_path(input_file)
+	return util.read_file_and_trim(input_file_path)
 end
 
----@param input string
+---@param input_file string
 ---@param part AocPart
 ---@param result string
-local function write_output(input, part, result)
-	local output_file = create_output_path(input, part)
+local function write_output(input_file, part, result)
+	local output_file = create_output_path(input_file, part)
 	util.write_file(output_file, result)
+end
+
+---@param input_file string
+---@param part AocPart
+---@return string
+local function read_expected_output(input_file, part)
+	local output_file = create_output_path(input_file, part)
+	return util.read_file_and_trim(output_file)
 end
 
 ---@class RunPartArgs
@@ -71,8 +77,7 @@ end
 
 ---@param args RunPartArgs
 M.run_part = function(args)
-	local input_file = create_input_path(args.input)
-	local input = util.read_file_and_trim(input_file)
+	local input = read_input(args.input)
 
 	local result = args.solve(input)
 	if type(result) == "number" then
@@ -94,7 +99,7 @@ M.run_part = function(args)
 		print(result)
 		write_output(args.input, args.part, result)
 	elseif args.output == M.TEST then
-		local expected = get_expected_output(args.input, args.part)
+		local expected = read_expected_output(args.input, args.part)
 		if result == expected then
 			print(bold .. green .. checkmark .. " Expected result matches " .. run_title .. reset)
 			print(result)

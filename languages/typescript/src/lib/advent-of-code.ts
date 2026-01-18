@@ -28,6 +28,11 @@ const reset = "\u{001B}[0m"
 const checkmark = "✓"
 const cross = "✗"
 
+const readInput = async (inputFile: string): Promise<string> => {
+  const inputData = await readFile(inputFilePath(inputFile))
+  return inputData.toString().trim()
+}
+
 const writeOutput = async (inputFile: string, part: AocPart, result: string) => {
   const outputFile = outputFilePath(inputFile, part)
   try {
@@ -37,7 +42,7 @@ const writeOutput = async (inputFile: string, part: AocPart, result: string) => 
   }
 }
 
-export const getExpectedOutput = async (inputFile: string, part: AocPart) => {
+export const readExpectedOutput = async (inputFile: string, part: AocPart) => {
   const outputFile = outputFilePath(inputFile, part)
   let expected: string
   try {
@@ -57,8 +62,7 @@ export type RunPartArgs = {
 }
 
 export const runPart = async ({ input: inputFile, part, solve, output = "print" }: RunPartArgs) => {
-  const inputData = await readFile(inputFilePath(inputFile))
-  const input = inputData.toString().trim()
+  const input = await readInput(inputFile)
   const result = String(solve(input)).trim()
 
   const runTitle = `output for input '${inputFile}' part ${part}:`
@@ -79,7 +83,7 @@ export const runPart = async ({ input: inputFile, part, solve, output = "print" 
       await writeOutput(inputFile, part, result)
       break
     case "test": {
-      const expected = await getExpectedOutput(inputFile, part)
+      const expected = await readExpectedOutput(inputFile, part)
 
       if (result === expected) {
         console.log(`${green}${bold}${checkmark} Expected result matches ${runTitle}${reset}`)
