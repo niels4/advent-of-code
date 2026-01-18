@@ -41,6 +41,11 @@ def read_input(day: str) -> str:
     return Path(file_path).read_text().strip()
 
 
+def write_output(day: str, part: AocPart, result: str) -> None:
+    file_path = output_file_path(day, part)
+    file_path.write_text(result, encoding="utf-8")
+
+
 def read_expected_output(day: str, part: AocPart) -> str:
     file_path = output_file_path(day, part)
     return Path(file_path).read_text().strip()
@@ -78,6 +83,7 @@ def run_part(
         case "write":
             print(f"Writing to file {run_title}")
             print(result)
+            write_output(input, part, result)
         case "test":
             expected = read_expected_output(input, part)
             if result == expected:
