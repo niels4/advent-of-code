@@ -13,13 +13,10 @@ src_paths = ["src"]
 pythonVersion = "3.14"
 include = ["src"]
 typeCheckingMode = "strict"
-reportUnusedParameter = false
-ignoreNames = [".*"]
 
 
 [tool.ruff]
 src = ["src"]
-fix = true
 
 [tool.ruff.lint]
 select = [
