@@ -18,8 +18,8 @@ export type AocSolveFunction = (input: string) => string | number
 const DATA_DIR = path.join("..", "..", "data")
 const INPUT_DIR = path.join(DATA_DIR, "input")
 const OUTPUT_DIR = path.join(DATA_DIR, "output")
-const inputFilePath = (input: string) => path.join(INPUT_DIR, `${input}.input`)
-const outputFilePath = (input: string, part: AocPart) => path.join(OUTPUT_DIR, `${input}_${part}.output`)
+const createInputPath = (input: string) => path.join(INPUT_DIR, `${input}.input`)
+const createOutputPath = (input: string, part: AocPart) => path.join(OUTPUT_DIR, `${input}_${part}.output`)
 
 const red = "\u{001B}[31m"
 const green = "\u{001B}[32m"
@@ -29,12 +29,12 @@ const checkmark = "✓"
 const cross = "✗"
 
 const readInput = async (inputFile: string): Promise<string> => {
-  const inputData = await readFile(inputFilePath(inputFile))
+  const inputData = await readFile(createInputPath(inputFile))
   return inputData.toString().trim()
 }
 
 const writeOutput = async (inputFile: string, part: AocPart, result: string) => {
-  const outputFile = outputFilePath(inputFile, part)
+  const outputFile = createOutputPath(inputFile, part)
   try {
     await writeFile(outputFile, result)
   } catch (e) {
@@ -43,7 +43,7 @@ const writeOutput = async (inputFile: string, part: AocPart, result: string) => 
 }
 
 export const readExpectedOutput = async (inputFile: string, part: AocPart) => {
-  const outputFile = outputFilePath(inputFile, part)
+  const outputFile = createOutputPath(inputFile, part)
   let expected: string
   try {
     expected = (await readFile(outputFile)).toString().trim()
