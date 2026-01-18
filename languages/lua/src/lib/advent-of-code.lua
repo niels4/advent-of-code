@@ -3,6 +3,11 @@ local su = require("lib.string-util")
 
 local trim = su.trim
 
+---@param thing any
+function _G.inspect(thing)
+	print(util.dump(thing))
+end
+
 ---@alias AocPart 1|2
 ---@alias OutputOption '"print"'|'"copy"'|'"write"'|'"test"'
 ---@alias AocSolveFunction fun(input: string): string|number
@@ -21,11 +26,6 @@ end
 ---@return string
 local function create_output_path(input_name, part)
 	return output_dir .. input_name .. "_" .. part .. ".output"
-end
-
----@param thing any
-function _G.inspect(thing)
-	print(util.dump(thing))
 end
 
 local red = "\u{001B}[31m"
