@@ -10,4 +10,4 @@ def part1(input: str):
     return 3
 
 
-run_part(input=f"{DAY}-sample", part=1, solve=part1, output="print")
+run_part(input=f"{DAY}-sample", part=1, solve=part1, output="test")

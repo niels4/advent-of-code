@@ -41,7 +41,7 @@ def read_input(day: str) -> str:
     return Path(file_path).read_text().strip()
 
 
-def read_output(day: str, part: AocPart) -> str:
+def read_expected_output(day: str, part: AocPart) -> str:
     file_path = output_file_path(day, part)
     return Path(file_path).read_text().strip()
 
@@ -79,5 +79,13 @@ def run_part(
             print(f"Writing to file {run_title}")
             print(result)
         case "test":
-            print(f"Testing {run_title}")
-            print(result)
+            expected = read_expected_output(input, part)
+            if result == expected:
+                print(f"{GREEN}{BOLD}{CHECKMARK} Expected result matches {run_title}{RESET}")
+                print(result)
+            else:
+                print(f"{RED}{BOLD}{CROSS} Expected result does NOT match {run_title}{RESET}")
+                print("Expected:")
+                print(expected)
+                print("Got:")
+                print(result)
