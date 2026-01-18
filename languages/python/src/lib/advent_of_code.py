@@ -2,29 +2,22 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Final, Literal
 
+from lib.util import copy_string
+
 type AocPart = Literal[1, 2]
 type OutputOption = Literal["print", "copy", "write", "test"]
 type AocSolveFunction = Callable[[str], str | int | float]
-
-
-def say_hello(name: str) -> None:
-    print(f"Hello, {name}!")
-
-
-def say_something(name: str) -> None:
-    print(f"Hello, {name}!")
-
 
 DATA_DIR: Final = Path("..") / ".." / "data"
 INPUT_DIR: Final = DATA_DIR / "input"
 OUTPUT_DIR: Final = DATA_DIR / "output"
 
 
-def input_file_path(input_name: str) -> Path:
+def create_input_path(input_name: str) -> Path:
     return INPUT_DIR / f"{input_name}.input"
 
 
-def output_file_path(input_name: str, part: AocPart) -> Path:
+def create_output_path(input_name: str, part: AocPart) -> Path:
     return OUTPUT_DIR / f"{input_name}_{part}.output"
 
 
@@ -37,17 +30,17 @@ CROSS: Final = "✗"
 
 
 def read_input(day: str) -> str:
-    file_path = input_file_path(day)
+    file_path = create_input_path(day)
     return Path(file_path).read_text().strip()
 
 
 def write_output(day: str, part: AocPart, result: str) -> None:
-    file_path = output_file_path(day, part)
+    file_path = create_output_path(day, part)
     file_path.write_text(result, encoding="utf-8")
 
 
 def read_expected_output(day: str, part: AocPart) -> str:
-    file_path = output_file_path(day, part)
+    file_path = create_output_path(day, part)
     return Path(file_path).read_text().strip()
 
 
@@ -80,6 +73,7 @@ def run_part(
         case "copy":
             print(f"Copying {run_title}")
             print(result)
+            copy_string(result)
         case "write":
             print(f"Writing to file {run_title}")
             print(result)
