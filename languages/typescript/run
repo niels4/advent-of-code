@@ -1,5 +1,7 @@
 #!/usr/bin/env sh
 
+# no external dependencies needed to run, no npm install needed
+
 # Function to pad day with leading zero if less than 10
 pad_day() {
     printf "%02d" $1
