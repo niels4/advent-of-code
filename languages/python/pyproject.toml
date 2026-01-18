@@ -1,4 +1,5 @@
 [project]
+version = "1.0.0"
 name = "aoc-2025"
 requires-python = ">=3.14"
 
@@ -24,8 +25,8 @@ select = [
   "E",   # Pycodestyle errors
   "W",   # Pycodestyle warnings
   "B",   # Bugbear (actual logic issues)
-  "ARG",  # unused arguments
-  "N",    # naming convention checks
+  "ARG", # unused arguments
+  "N",   # naming convention checks
 ]
 
 # Let the formatter handle formatting
