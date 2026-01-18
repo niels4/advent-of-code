@@ -13,4 +13,4 @@ fi
 
 DAY=$(pad_day $1)
 
-LUA_PATH="src/?.lua;src/?/init.lua" luajit src/days/day$DAY.lua
+LUA_PATH="src/?.lua;src/?/init.lua" luajit src/2025/day$DAY.lua
