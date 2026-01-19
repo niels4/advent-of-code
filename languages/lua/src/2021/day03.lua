@@ -1,5 +1,4 @@
 local aoc = require("lib.advent-of-code")
-local parse = require("lib.parse")
 local su = require("lib.string-util")
 local iterator = require("lib.iterator")
 
@@ -67,11 +66,52 @@ local part1 = function(input)
 	return gamma_rate * epsilon_rate
 end
 
--- ---@type AocSolveFunction
--- local part2 = function(input)
--- 	print("Part 2. Got input: " .. input)
--- 	return 44
--- end
+---@param lines string[]
+---@param keep_most boolean
+---@return int
+local function filter_rating(lines, keep_most)
+	local width = #lines[1]
+	local remaining = lines
+	for i = 1, width do
+		if #remaining == 1 then
+			break
+		end
+
+		local count0, count1 = 0, 0
+		for _, line in ipairs(remaining) do
+			if char_at(line, i) == "0" then
+				count0 = count0 + 1
+			else
+				count1 = count1 + 1
+			end
+		end
+
+		local bit
+		if keep_most then
+			bit = count1 >= count0 and "1" or "0"
+		else
+			bit = count0 <= count1 and "0" or "1"
+		end
+
+		local new_remaining = {}
+		for _, line in ipairs(remaining) do
+			if char_at(line, i) == bit then
+				table.insert(new_remaining, line)
+			end
+		end
+		remaining = new_remaining
+	end
+
+	return tonumber(remaining[1] or "", 2) or 0
+end
+
+---@type AocSolveFunction
+local part2 = function(input)
+	local lines = split(input, "\n")
+	local oxygen = filter_rating(lines, true)
+	local co2 = filter_rating(lines, false)
+	return oxygen * co2
+end
 
 aoc.run_part({
 	year = year,
@@ -89,18 +129,18 @@ aoc.run_part({
 	output = aoc.TEST,
 })
 
--- aoc.run_part({
---  year = year,
--- 	input = day .. "-sample",
--- 	part = 2,
--- 	solve = part2,
--- 	output = aoc.TEST,
--- })
+aoc.run_part({
+	year = year,
+	input = day .. "-sample",
+	part = 2,
+	solve = part2,
+	output = aoc.TEST,
+})
 
--- aoc.run_part({
---  year = year,
--- 	input = day,
--- 	part = 2,
--- 	solve = part2,
--- 	output = aoc.COPY,
--- })
+aoc.run_part({
+	year = year,
+	input = day,
+	part = 2,
+	solve = part2,
+	output = aoc.TEST,
+})
