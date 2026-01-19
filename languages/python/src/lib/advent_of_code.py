@@ -8,16 +8,16 @@ type OutputOption = Literal["print", "copy", "write", "test"]
 type AocSolveFunction = Callable[[str], str | int | float]
 
 DATA_DIR: Final = Path("..") / ".." / "data"
-INPUT_DIR: Final = DATA_DIR / "input"
-OUTPUT_DIR: Final = DATA_DIR / "output"
+INPUT_DIR: Final = "input"
+OUTPUT_DIR: Final = "output"
 
 
-def create_input_path(input_name: str) -> Path:
-    return INPUT_DIR / f"{input_name}.input"
+def create_input_path(year: str, input_name: str) -> Path:
+    return DATA_DIR / year / INPUT_DIR / f"{input_name}.input"
 
 
-def create_output_path(input_name: str, part: AocPart) -> Path:
-    return OUTPUT_DIR / f"{input_name}_{part}.output"
+def create_output_path(year: str, input_name: str, part: AocPart) -> Path:
+    return DATA_DIR / year / OUTPUT_DIR / f"{input_name}_{part}.output"
 
 
 RED: Final = "\u001b[31m"
@@ -28,23 +28,24 @@ CHECKMARK: Final = "✓"
 CROSS: Final = "✗"
 
 
-def read_input(day: str) -> str:
-    file_path = create_input_path(day)
+def read_input(year: str, day: str) -> str:
+    file_path = create_input_path(year, day)
     return Path(file_path).read_text().strip()
 
 
-def write_output(day: str, part: AocPart, result: str) -> None:
-    file_path = create_output_path(day, part)
+def write_output(year: str, day: str, part: AocPart, result: str) -> None:
+    file_path = create_output_path(year, day, part)
     file_path.write_text(result, encoding="utf-8")
 
 
-def read_expected_output(day: str, part: AocPart) -> str:
-    file_path = create_output_path(day, part)
+def read_expected_output(year: str, day: str, part: AocPart) -> str:
+    file_path = create_output_path(year, day, part)
     return Path(file_path).read_text().strip()
 
 
 def run_part(
     *,
+    year: str,
     input: str,
     part: AocPart,
     solve: AocSolveFunction,
@@ -59,7 +60,7 @@ def run_part(
         solve: Function that solves the puzzle (input string → str | int | float)
         output: What to do with the result (print, copy, write, test)
     """
-    input_data = read_input(input)
+    input_data = read_input(year, input)
 
     result = str(solve(input_data)).strip()
 
@@ -76,9 +77,9 @@ def run_part(
         case "write":
             print(f"Writing to file {run_title}")
             print(result)
-            write_output(input, part, result)
+            write_output(year, input, part, result)
         case "test":
-            expected = read_expected_output(input, part)
+            expected = read_expected_output(year, input, part)
             if result == expected:
                 print(f"{GREEN}{BOLD}{CHECKMARK} Expected result matches {run_title}{RESET}")
                 print(result)

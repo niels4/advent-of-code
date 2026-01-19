@@ -2,9 +2,10 @@ from typing import Final
 
 from lib.advent_of_code import run_part
 
-DAY: Final = "day03"
+year = "2025"
+day = "day03"
 
-print(f"Solving day {DAY}...")
+print(f"Solving day {day}...")
 
 type BatteryBank = list[int]
 
@@ -79,10 +80,10 @@ def part2(input: str):
     return sum(joltages)
 
 
-run_part(input=f"{DAY}-sample", part=1, solve=part1, output="test")
+run_part(year=year, input=f"{day}-sample", part=1, solve=part1, output="test")
 
-run_part(input=DAY, part=1, solve=part1, output="test")
+run_part(year=year, input=day, part=1, solve=part1, output="test")
 #
-run_part(input=f"{DAY}-sample", part=2, solve=part2, output="test")
+run_part(year=year, input=f"{day}-sample", part=2, solve=part2, output="test")
 #
-run_part(input=DAY, part=2, solve=part2, output="test")
+run_part(year=year, input=day, part=2, solve=part2, output="test")

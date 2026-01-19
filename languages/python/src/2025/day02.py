@@ -1,13 +1,14 @@
 import math
 from dataclasses import dataclass
-from typing import Callable, Final
+from typing import Callable
 
 from lib.advent_of_code import run_part
 from lib.math_util import is_divisible_by, is_odd
 
-DAY: Final = "day02"
+year = "2025"
+day = "day02"
 
-print(f"Solving day {DAY}...")
+print(f"Solving day {day}...")
 
 
 @dataclass
@@ -78,10 +79,10 @@ def part2(input: str):
     return sum(ids)
 
 
-run_part(input=f"{DAY}-sample", part=1, solve=part1, output="test")
+run_part(year=year, input=f"{day}-sample", part=1, solve=part1, output="test")
 
-run_part(input=DAY, part=1, solve=part1, output="test")
+run_part(year=year, input=day, part=1, solve=part1, output="test")
 
-run_part(input=f"{DAY}-sample", part=2, solve=part2, output="test")
+run_part(year=year, input=f"{day}-sample", part=2, solve=part2, output="test")
 
-run_part(input=DAY, part=2, solve=part2, output="test")
+run_part(year=year, input=day, part=2, solve=part2, output="test")
