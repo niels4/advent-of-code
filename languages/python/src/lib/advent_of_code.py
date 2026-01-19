@@ -1,6 +1,5 @@
-from collections.abc import Callable
 from pathlib import Path
-from typing import Final, Literal
+from typing import Callable, Final, Literal
 
 from lib.util import copy_string
 
