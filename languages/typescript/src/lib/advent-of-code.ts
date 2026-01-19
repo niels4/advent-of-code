@@ -1,14 +1,14 @@
 import { readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
-import { inspect } from "node:util"
+import { inspect as nodeInspect } from "node:util"
 import { copyString } from "./util.ts"
 
 declare global {
-  var inspect: (obj: any) => void
+  var inspect: (obj: unknown) => void
 }
 
-global.inspect = (obj: any) => {
-  console.log(inspect(obj, { depth: null, colors: true }))
+global.inspect = (obj: unknown) => {
+  console.log(nodeInspect(obj, { depth: null, colors: true }))
 }
 
 export type AocPart = 1 | 2
