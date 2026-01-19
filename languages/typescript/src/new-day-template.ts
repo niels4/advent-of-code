@@ -5,13 +5,14 @@ const day = "day00"
 console.log(`Solving for ${day}...\n`)
 
 const part1 = (input: string) => {
-  console.log("part 1. input:\n", input)
+  console.log("part 1. input:")
+  console.log(input)
   return "42"
 }
 
 // const part2 = (input: string) => {
-//   console.log("part 2. input:\n", input)
-//   return "44"
+//   console.log("part 2. input:")
+//   console.log(input)
 // }
 
 await runPart({
