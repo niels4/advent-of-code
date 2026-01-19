@@ -2,6 +2,7 @@
 set -eu
 
 DEFAULT_YEAR=2025
+COMMAND="node"
 FILE_SUFFIX=".ts"
 SRC_DIR="src"
 
@@ -52,7 +53,7 @@ if [ "$1" = "all" ]; then
             # handle case where glob doesn't match
             [ -f "$file" ] || continue
 
-            node "$file"
+            $COMMAND "$file"
         done
     done
     exit 0
@@ -64,4 +65,5 @@ pad_day() {
 }
 
 DAY=$(pad_day "$1")
-node "${SRC_DIR}/${AOC_YEAR}/day${DAY}${FILE_SUFFIX}"
+
+$COMMAND "${SRC_DIR}/${AOC_YEAR}/day${DAY}${FILE_SUFFIX}"
