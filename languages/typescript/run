@@ -9,13 +9,13 @@ pad_day() {
     printf "%02d" $1
 }
 
-# Check if an argument is provided
-if [ "$#" -ne 1 ]; then
-    echo "Usage: ./run <day>"
+    # Require at least 1 argument, allow an optional 2nd
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+    echo "Usage: ./run <day> [year]"
     exit 1
 fi
 
-export AOC_YEAR=$DEFAULT_YEAR
+AOC_YEAR="${2:-$DEFAULT_YEAR}"
 
 DAY=$(pad_day $1)
 
