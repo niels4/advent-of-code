@@ -1,22 +1,67 @@
 #!/usr/bin/env sh
+set -eu
 
 DEFAULT_YEAR=2025
+FILE_SUFFIX=".ts"
+SRC_DIR="src"
 
-# no external dependencies needed to run, no npm install needed
+print_help() {
+    cat <<EOF
+Usage:
+  ./run <day> [year]      # run a specific day
+  ./run all               # run all days for all years
+  ./run --help | -h       # print this message
 
-# Function to pad day with leading zero if less than 10
-pad_day() {
-    printf "%02d" $1
+Examples:
+  ./run 1                 # run day 1 for the default year (${DEFAULT_YEAR})
+  ./run 1 2023            # run day 1 for the year 2023
+  ./run all               # run all days for all years
+EOF
 }
 
-    # Require at least 1 argument, allow an optional 2nd
+# Require at least 1 argument for the day, allow an optional 2nd argument for year
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: ./run <day> [year]"
+    print_help
     exit 1
 fi
 
+if [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
+    print_help
+    exit 0
+fi
+
+
 AOC_YEAR="${2:-$DEFAULT_YEAR}"
 
-DAY=$(pad_day $1)
+# no external dependencies needed to run, no npm install needed
 
-node src/${AOC_YEAR}/day${DAY}.ts
+if [ "$1" = "all" ]; then
+    for dir in "$SRC_DIR"/*; do
+        [ -d "$dir" ] || continue
+
+        name=$(basename "$dir")
+
+        # directory name must be digits only
+        case "$name" in
+            (*[!0-9]*)
+                continue
+                ;;
+        esac
+
+        for file in "$dir"/*"$FILE_SUFFIX"; do
+            # handle case where glob doesn't match
+            [ -f "$file" ] || continue
+
+            node "$file"
+        done
+    done
+    exit 0
+fi
+
+# Function to pad day with leading zero if less than 10
+pad_day() {
+    printf "%02d" "$1"
+}
+
+DAY=$(pad_day "$1")
+node "${SRC_DIR}/${AOC_YEAR}/day${DAY}${FILE_SUFFIX}"
