@@ -49,16 +49,40 @@ def part1(input: str):
     return sum(joltages)
 
 
+NUM_BATTERIES: Final = 12
+
+
+def find_largest_joltage_part2(bank: BatteryBank) -> int:
+    joltages: list[int] = []
+    last_battery_index = -1
+
+    for battery_index in range(0, NUM_BATTERIES):
+        cur_max_joltage = 0
+        for search_index in range(
+            last_battery_index + 1, len(bank) - (NUM_BATTERIES - 1 - battery_index)
+        ):
+            joltage = bank[search_index]
+            if joltage > cur_max_joltage:
+                cur_max_joltage = joltage
+                last_battery_index = search_index
+                if cur_max_joltage >= MAX_JOLTAGE:
+                    break
+
+        joltages.append(cur_max_joltage)
+
+    return int("".join([str(joltage) for joltage in joltages]))
+
+
 def part2(input: str):
-    print("Got input:")
-    print(input)
-    return 42
+    banks = parse_input(input)
+    joltages = [find_largest_joltage_part2(bank) for bank in banks]
+    return sum(joltages)
 
 
 run_part(input=f"{DAY}-sample", part=1, solve=part1, output="test")
 
 run_part(input=DAY, part=1, solve=part1, output="test")
 #
-# run_part(input=f"{DAY}-sample", part=2, solve=part2, output="test")
+run_part(input=f"{DAY}-sample", part=2, solve=part2, output="test")
 #
-# run_part(input=DAY, part=2, solve=part2, output="copy")
+run_part(input=DAY, part=2, solve=part2, output="test")
