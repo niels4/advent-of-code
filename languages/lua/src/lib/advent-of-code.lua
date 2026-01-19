@@ -16,8 +16,6 @@ local data_dir = "../../data/"
 local output_dir = data_dir .. "output/"
 local input_dir = data_dir .. "input/"
 
-hey = "hi"
-
 ---@param input_name string
 ---@return string
 local function create_input_path(input_name)

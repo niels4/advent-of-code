@@ -23,7 +23,7 @@ await runPart({
 })
 
 // await runPart({
-//   input: `${day}`,
+//   input: day,
 //   part: 1,
 //   solve: part1,
 //   output: "copy",
@@ -37,7 +37,7 @@ await runPart({
 // })
 
 // await runPart({
-//   input: `${day}`,
+//   input: day,
 //   part: 2,
 //   solve: part2,
 //   output: "copy",
