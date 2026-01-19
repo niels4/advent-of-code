@@ -58,8 +58,8 @@ export const readExpectedOutput = async (year: string, inputFile: string, part: 
 }
 
 export type RunPartArgs = {
-  input: string
   year: string
+  input: string
   part: AocPart
   solve: AocSolveFunction
   output?: OutputOption
