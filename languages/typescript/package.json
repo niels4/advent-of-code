@@ -10,8 +10,8 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "format": "biome format --write",
-    "lint": "biome lint",
+    "format": "biome check --write",
+    "lint": "biome check",
     "typecheck": "npx tsc",
     "test": "npm run typecheck && npm run lint"
   },
