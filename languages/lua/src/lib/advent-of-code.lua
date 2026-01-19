@@ -120,7 +120,7 @@ M.run_part = function(args)
 	print()
 end
 
-local source_extension = ".ts"
+local source_extension = ".lua"
 
 local function basename(path)
 	return path:match("([^/\\]+)$")
@@ -133,7 +133,7 @@ end
 ---@param source_file_path string
 local function get_day_and_year(source_file_path)
 	local fileName = basename(source_file_path)
-	local day = fileName:sub(1, #fileName - #source_extension - 1)
+	local day = fileName:sub(1, #fileName - #source_extension)
 	local year = basename(dirname(source_file_path))
 	return day, year
 end
