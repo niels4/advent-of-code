@@ -3,6 +3,8 @@ import path from "node:path"
 import { inspect as nodeInspect } from "node:util"
 import { copyString } from "./util.ts"
 
+const YEAR = process.env.AOC_YEAR ?? "2025"
+
 declare global {
   var inspect: (obj: unknown) => void
 }
@@ -15,7 +17,7 @@ export type AocPart = 1 | 2
 export type OutputOption = "print" | "copy" | "write" | "test"
 export type AocSolveFunction = (input: string) => string | number
 
-const DATA_DIR = path.join("..", "..", "data")
+const DATA_DIR = path.join("..", "..", "data", YEAR)
 const INPUT_DIR = path.join(DATA_DIR, "input")
 const OUTPUT_DIR = path.join(DATA_DIR, "output")
 

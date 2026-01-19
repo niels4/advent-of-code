@@ -1,5 +1,7 @@
 #!/usr/bin/env sh
 
+DEFAULT_YEAR=2023
+
 # no external dependencies needed to run, no npm install needed
 
 # Function to pad day with leading zero if less than 10
@@ -13,6 +15,8 @@ if [ "$#" -ne 1 ]; then
     exit 1
 fi
 
+export AOC_YEAR=$DEFAULT_YEAR
+
 DAY=$(pad_day $1)
 
-node src/2025/day$DAY.ts
+node src/${AOC_YEAR}/day${DAY}.ts
