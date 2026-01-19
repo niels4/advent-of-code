@@ -5,13 +5,13 @@ local day = "day00"
 print("Solving " .. day .. "...\n")
 
 ---@type AocSolveFunction
-local function part1(input)
+local part1 = function(input)
 	print("Got input: " .. input)
 	return 42
 end
 
----@type AocSolveFunction
--- local function part2(input)
+-- ---@type AocSolveFunction
+-- local part2 = function(input)
 -- 	print("Part 2. Got input: " .. input)
 -- 	return 44
 -- end

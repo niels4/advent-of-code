@@ -8,13 +8,15 @@ function _G.inspect(thing)
 	print(util.dump(thing))
 end
 
----@alias AocPart 1|2
----@alias OutputOption '"print"'|'"copy"'|'"write"'|'"test"'
----@alias AocSolveFunction fun(input: string): string|number
+---@alias AocPart 1 | 2
+---@alias OutputOption 'print' | 'copy' | 'write' | 'test'
+---@alias AocSolveFunction fun(input: string): string | number
 
 local data_dir = "../../data/"
 local output_dir = data_dir .. "output/"
 local input_dir = data_dir .. "input/"
+
+hey = "hi"
 
 ---@param input_name string
 ---@return string

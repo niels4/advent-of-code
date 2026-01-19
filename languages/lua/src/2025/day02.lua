@@ -40,7 +40,7 @@ local function is_invalid_id(id)
 	if is_odd(#id_str) then
 		return false
 	end
-	local mid_index = #id_str / 2
+	local mid_index = math.floor(#id_str / 2)
 	local first = id_str:sub(1, mid_index)
 	local second = id_str:sub(mid_index + 1)
 	return first == second
@@ -55,7 +55,7 @@ local function is_invalid_id_part2(id)
 			goto continue
 		end
 		local seq = id_str:sub(1, seq_length)
-		local seq_repeat = seq:rep(#id_str / seq_length)
+		local seq_repeat = seq:rep(math.floor(#id_str / seq_length))
 		if seq_repeat == id_str then
 			return true
 		end
@@ -81,14 +81,14 @@ local function find_invalid_ids(ranges, is_invalid)
 end
 
 ---@type AocSolveFunction
-local function part1(input)
+local part1 = function(input)
 	local ranges = parse_input(input)
 	local invalid_ids = find_invalid_ids(ranges, is_invalid_id)
 	return sum(invalid_ids)
 end
 
 ---@type AocSolveFunction
-local function part2(input)
+local part2 = function(input)
 	local ranges = parse_input(input)
 	local invalid_ids = find_invalid_ids(ranges, is_invalid_id_part2)
 	return sum(invalid_ids)

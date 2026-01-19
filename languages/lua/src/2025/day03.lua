@@ -41,7 +41,7 @@ local function find_largest_joltage(bank)
 
 	for i = 1, #bank - 1, 1 do
 		local joltage = bank[i]
-		if joltage > battery1 then
+		if joltage and joltage > battery1 then
 			battery1 = joltage
 			battery1_index = i
 		end
@@ -64,7 +64,7 @@ local function find_largest_joltage(bank)
 end
 
 ---@type AocSolveFunction
-local function part1(input)
+local part1 = function(input)
 	local banks = parse_input(input)
 	local joltages = map(banks, find_largest_joltage)
 	return sum(joltages)
@@ -84,7 +84,7 @@ local function find_largest_joltage_part2(bank)
 
 		for search_index = prev_battery_index + 1, max_search_index, 1 do
 			local joltage = bank[search_index]
-			if joltage > current_max_joltage then
+			if joltage and joltage > current_max_joltage then
 				current_max_joltage = joltage
 				prev_battery_index = search_index
 			end
@@ -101,7 +101,7 @@ local function find_largest_joltage_part2(bank)
 end
 
 ---@type AocSolveFunction
-local function part2(input)
+local part2 = function(input)
 	local banks = parse_input(input)
 	local joltages = map(banks, find_largest_joltage_part2)
 	return sum(joltages)

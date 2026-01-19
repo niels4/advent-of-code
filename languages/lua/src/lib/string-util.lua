@@ -30,7 +30,11 @@ M.split = split
 ---@param str string
 ---@return string
 local function trim(str)
-	return str:match("^%s*(.-)%s*$")
+	local trimmed = str:match("^%s*(.-)%s*$")
+	if not trimmed then
+		error("Something went wrong trimming the string")
+	end
+	return trimmed
 end
 
 M.trim = trim

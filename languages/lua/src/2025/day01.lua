@@ -51,7 +51,7 @@ local function do_turns(turns)
 end
 
 ---@type AocSolveFunction
-local function part1(input)
+local part1 = function(input)
 	local turns = parse_input(input)
 	local result = do_turns(turns)
 	return result
@@ -89,7 +89,7 @@ local function do_turns_part2(turns)
 end
 
 ---@type AocSolveFunction
-local function part2(input)
+local part2 = function(input)
 	local turns = parse_input(input)
 	local result = do_turns_part2(turns)
 	return result

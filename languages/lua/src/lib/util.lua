@@ -7,14 +7,16 @@ local COPY_BIN = "pbcopy"
 local M = {}
 
 ---@param value any The value to dump
----@param opts? { indent?: string, max_depth?: number, newline?: boolean }
----@param depth? number Current recursion depth
+---@param opts? { indent?: string, max_depth?: int, newline?: boolean }
+---@param depth? int Current recursion depth
 ---@param seen? table Tracks already visited tables to detect cycles
 ---@return string
 local function dump(value, opts, depth, seen)
 	opts = opts or {}
-	depth = depth or 0
 	seen = seen or {}
+	if depth == nil then
+		depth = 0
+	end
 
 	local indent = opts.indent or "  "
 	local max_depth = opts.max_depth or 10
@@ -114,5 +116,16 @@ local function copy_string(str)
 end
 
 M.copy_string = copy_string
+
+-- Generic function combination
+---@generic T
+---@param item? T
+---@param default_val T
+---@return T
+function default(item, default_val)
+	return item and item or default_val
+end
+
+M.default = default
 
 return M
