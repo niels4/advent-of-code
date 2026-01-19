@@ -1,11 +1,11 @@
-from typing import Final
+from pathlib import Path
 
-from lib.advent_of_code import run_part
+from lib.advent_of_code import get_day_and_year, run_part
 
-year = "2025"
-DAY: Final = "day00"
+file_path = Path(__file__).resolve()
+day, year = get_day_and_year(file_path)
 
-print(f"Solving day {DAY}...")
+print(f"Solving day {year}/{day}...\n")
 
 
 def part1(input: str):
@@ -20,10 +20,10 @@ def part2(input: str):
     return 42
 
 
-run_part(year=year, input=f"{DAY}-sample", part=1, solve=part1, output="test")
+run_part(year=year, input=f"{day}-sample", part=1, solve=part1, output="test")
 
-# run_part(year=year, input=DAY, part=1, solve=part1, output="copy")
-#
-# run_part(year=year, input=f"{DAY}-sample", part=2, solve=part2, output="test")
-#
-# run_part(year=year, input=DAY, part=2, solve=part2, output="copy")
+# run_part(year=year, input=day, part=1, solve=part1, output="copy")
+
+# run_part(year=year, input=f"{day}-sample", part=2, solve=part2, output="test")
+
+# run_part(year=year, input=day, part=2, solve=part2, output="copy")
