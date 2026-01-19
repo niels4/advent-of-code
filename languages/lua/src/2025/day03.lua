@@ -6,6 +6,7 @@ local parse = require("lib.parse")
 local split, char_at = su.split, su.char_at
 local map, sum = iterator.map, iterator.sum
 
+local year = "2025"
 local day = "day03"
 
 print("Solving " .. day .. "...\n")
@@ -108,6 +109,7 @@ local part2 = function(input)
 end
 
 aoc.run_part({
+	year = year,
 	input = day .. "-sample",
 	part = 1,
 	solve = part1,
@@ -115,6 +117,7 @@ aoc.run_part({
 })
 
 aoc.run_part({
+	year = year,
 	input = day,
 	part = 1,
 	solve = part1,
@@ -122,6 +125,7 @@ aoc.run_part({
 })
 
 aoc.run_part({
+	year = year,
 	input = day .. "-sample",
 	part = 2,
 	solve = part2,
@@ -129,6 +133,7 @@ aoc.run_part({
 })
 
 aoc.run_part({
+	year = year,
 	input = day,
 	part = 2,
 	solve = part2,

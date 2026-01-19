@@ -12,20 +12,22 @@ end
 ---@alias OutputOption 'print' | 'copy' | 'write' | 'test'
 ---@alias AocSolveFunction fun(input: string): string | number
 
-local data_dir = "../../data/"
-local output_dir = data_dir .. "output/"
-local input_dir = data_dir .. "input/"
+local DATA_DIR = "../../data/"
+local OUTPUT_DIR = "/output/"
+local INPUT_DIR = "/input/"
 
+---@param year string
 ---@param input_name string
 ---@return string
-local function create_input_path(input_name)
-	return input_dir .. input_name .. ".input"
+local function create_input_path(year, input_name)
+	return DATA_DIR .. year .. INPUT_DIR .. input_name .. ".input"
 end
 
+---@param year string
 ---@param input_name string
 ---@return string
-local function create_output_path(input_name, part)
-	return output_dir .. input_name .. "_" .. part .. ".output"
+local function create_output_path(year, input_name, part)
+	return DATA_DIR .. year .. OUTPUT_DIR .. input_name .. "_" .. part .. ".output"
 end
 
 local red = "\u{001B}[31m"
@@ -46,30 +48,34 @@ M.WRITE = "write"
 ---@type OutputOption
 M.TEST = "test"
 
+---@param year string
 ---@param input_file string
 ---@return string
-local function read_input(input_file)
-	local input_file_path = create_input_path(input_file)
+local function read_input(year, input_file)
+	local input_file_path = create_input_path(year, input_file)
 	return util.read_file_and_trim(input_file_path)
 end
 
+---@param year string
 ---@param input_file string
 ---@param part AocPart
 ---@param result string
-local function write_output(input_file, part, result)
-	local output_file = create_output_path(input_file, part)
+local function write_output(year, input_file, part, result)
+	local output_file = create_output_path(year, input_file, part)
 	util.write_file(output_file, result)
 end
 
+---@param year string
 ---@param input_file string
 ---@param part AocPart
 ---@return string
-local function read_expected_output(input_file, part)
-	local output_file = create_output_path(input_file, part)
+local function read_expected_output(year, input_file, part)
+	local output_file = create_output_path(year, input_file, part)
 	return util.read_file_and_trim(output_file)
 end
 
 ---@class RunPartArgs
+---@field year string
 ---@field input string
 ---@field part AocPart
 ---@field solve AocSolveFunction
@@ -77,7 +83,7 @@ end
 
 ---@param args RunPartArgs
 M.run_part = function(args)
-	local input = read_input(args.input)
+	local input = read_input(args.year, args.input)
 
 	local result = args.solve(input)
 	if type(result) == "number" then
@@ -97,9 +103,9 @@ M.run_part = function(args)
 	elseif args.output == M.WRITE then
 		print("Writing to file " .. run_title)
 		print(result)
-		write_output(args.input, args.part, result)
+		write_output(args.year, args.input, args.part, result)
 	elseif args.output == M.TEST then
-		local expected = read_expected_output(args.input, args.part)
+		local expected = read_expected_output(args.year, args.input, args.part)
 		if result == expected then
 			print(bold .. green .. checkmark .. " Expected result matches " .. run_title .. reset)
 			print(result)

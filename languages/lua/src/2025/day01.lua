@@ -4,6 +4,7 @@ local parse = require("lib.parse")
 
 local split = su.split
 
+local year = "2025"
 local day = "day01"
 
 local DIAL_SIZE = 100
@@ -96,6 +97,7 @@ local part2 = function(input)
 end
 
 aoc.run_part({
+	year = year,
 	input = day .. "-sample",
 	part = 1,
 	solve = part1,
@@ -103,6 +105,7 @@ aoc.run_part({
 })
 
 aoc.run_part({
+	year = year,
 	input = day,
 	part = 1,
 	solve = part1,
@@ -110,6 +113,7 @@ aoc.run_part({
 })
 
 aoc.run_part({
+	year = year,
 	input = day .. "-sample",
 	part = 2,
 	solve = part2,
@@ -117,6 +121,7 @@ aoc.run_part({
 })
 
 aoc.run_part({
+	year = year,
 	input = day,
 	part = 2,
 	solve = part2,
