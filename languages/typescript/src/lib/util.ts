@@ -3,7 +3,7 @@ import { spawn } from "node:child_process"
 /**
  * Copy currently only works with mac OS
  */
-const COPY_BIN = "pbcopy"
+const COPY_BIN = process.env.AOC_COPY_BIN ?? "pbcopy"
 
 export const copyString = async (str: string) => {
   return new Promise((resolve, reject) => {
