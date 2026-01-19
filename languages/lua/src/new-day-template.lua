@@ -7,13 +7,15 @@ print("Solving " .. day .. "...\n")
 
 ---@type AocSolveFunction
 local part1 = function(input)
-	print("Got input: " .. input)
+	print("Got input: ")
+	print(input)
 	return 42
 end
 
 -- ---@type AocSolveFunction
 -- local part2 = function(input)
--- 	print("Part 2. Got input: " .. input)
+--	print("Got input: ")
+--	print(input)
 -- 	return 44
 -- end
 
