@@ -4,13 +4,14 @@ local parse = require("lib.parse")
 
 local split = su.split
 
-local year = "2025"
-local day = "day01"
+local info = debug.getinfo(1, "S")
+local file_path = info.source:sub(2) -- remove '@' at start
+local day, year = aoc.get_day_and_year(file_path)
+
+print("Solving " .. year .. "/" .. day .. "...\n")
 
 local DIAL_SIZE = 100
 local STARTING_POSITION = 50
-
-print("Solving " .. day .. "...\n")
 
 ---@param str string
 ---@return -1|1

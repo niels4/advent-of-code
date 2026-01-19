@@ -1,24 +1,69 @@
 #!/usr/bin/env sh
+set -eu
 
-DEFAULT_YEAR=2021
+DEFAULT_YEAR=2025
+COMMAND="luajit"
 FILE_SUFFIX=".lua"
 SRC_DIR="src"
 
+export LUA_PATH="${SRC_DIR}/?.lua;${SRC_DIR}/?/init.lua"
 
-# Check if an argument is provided
-if [ "$#" -ne 1 ]; then
-    echo "Usage: ./run <day>"
+print_help() {
+    cat <<EOF
+Usage:
+  ./run <day> [year]      # run a specific day
+  ./run all               # run all days for all years
+  ./run --help | -h       # print this message
+
+Examples:
+  ./run 1                 # run day 1 for the default year (${DEFAULT_YEAR})
+  ./run 1 2023            # run day 1 for the year 2023
+  ./run all               # run all days for all years
+EOF
+}
+
+# Require at least 1 argument for the day, allow an optional 2nd argument for year
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+    print_help
     exit 1
 fi
 
-AOC_YEAR="$DEFAULT_YEAR"
+if [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
+    print_help
+    exit 0
+fi
+
+
+AOC_YEAR="${2:-$DEFAULT_YEAR}"
+
+if [ "$1" = "all" ]; then
+    for dir in "$SRC_DIR"/*; do
+        [ -d "$dir" ] || continue
+
+        name=$(basename "$dir")
+
+        # directory name must be digits only
+        case "$name" in
+            (*[!0-9]*)
+                continue
+                ;;
+        esac
+
+        for file in "$dir"/*"$FILE_SUFFIX"; do
+            # handle case where glob doesn't match
+            [ -f "$file" ] || continue
+
+            $COMMAND "$file"
+        done
+    done
+    exit 0
+fi
 
 # Function to pad day with leading zero if less than 10
 pad_day() {
-    printf "%02d" $1
+    printf "%02d" "$1"
 }
 
-DAY=$(pad_day $1)
+DAY=$(pad_day "$1")
 
-export LUA_PATH="${SRC_DIR}/?.lua;${SRC_DIR}/?/init.lua"
-luajit "${SRC_DIR}/${AOC_YEAR}/day${DAY}${FILE_SUFFIX}"
+$COMMAND "${SRC_DIR}/${AOC_YEAR}/day${DAY}${FILE_SUFFIX}"

@@ -6,10 +6,11 @@ local iterator = require("lib.iterator")
 local split = su.split
 local map = iterator.map
 
-local year = "2021"
-local day = "day01"
+local info = debug.getinfo(1, "S")
+local file_path = info.source:sub(2) -- remove '@' at start
+local day, year = aoc.get_day_and_year(file_path)
 
-print("Solving " .. day .. "...\n")
+print("Solving " .. year .. "/" .. day .. "...\n")
 
 ---@param input string
 ---@return int[]

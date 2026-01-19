@@ -6,10 +6,11 @@ local parse = require("lib.parse")
 local split, char_at = su.split, su.char_at
 local map, sum = iterator.map, iterator.sum
 
-local year = "2025"
-local day = "day03"
+local info = debug.getinfo(1, "S")
+local file_path = info.source:sub(2) -- remove '@' at start
+local day, year = aoc.get_day_and_year(file_path)
 
-print("Solving " .. day .. "...\n")
+print("Solving " .. year .. "/" .. day .. "...\n")
 
 ---@alias BatteryBank integer[]
 

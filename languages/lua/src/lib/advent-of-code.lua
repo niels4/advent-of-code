@@ -120,4 +120,24 @@ M.run_part = function(args)
 	print()
 end
 
+local source_extension = ".ts"
+
+local function basename(path)
+	return path:match("([^/\\]+)$")
+end
+
+local function dirname(path)
+	return path:match("(.+)[/\\][^/\\]+$")
+end
+
+---@param source_file_path string
+local function get_day_and_year(source_file_path)
+	local fileName = basename(source_file_path)
+	local day = fileName:sub(1, #fileName - #source_extension - 1)
+	local year = basename(dirname(source_file_path))
+	return day, year
+end
+
+M.get_day_and_year = get_day_and_year
+
 return M
