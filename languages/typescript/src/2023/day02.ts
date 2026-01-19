@@ -1,10 +1,10 @@
-import { type AocSolveFunction, runPart } from "#src/lib/advent-of-code.ts"
+import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
 import { sum } from "#src/lib/iterator.ts"
-import { parseInteger, type Integer } from "#src/lib/parse.ts"
+import { type Integer, parseInteger } from "#src/lib/parse.ts"
 
-const day = "day02"
+const { day, year } = getDayAndYear(import.meta.filename)
 
-console.log(`Solving for ${day}...\n`)
+console.log(`Solving for ${year}/${day}...\n`)
 
 const MAX_RED = 12
 const MAX_GREEN = 13
@@ -94,6 +94,7 @@ const part2: AocSolveFunction = (input: string) => {
 }
 
 await runPart({
+  year,
   input: `${day}-sample`,
   part: 1,
   solve: part1,
@@ -101,6 +102,7 @@ await runPart({
 })
 
 await runPart({
+  year,
   input: day,
   part: 1,
   solve: part1,
@@ -108,6 +110,7 @@ await runPart({
 })
 
 await runPart({
+  year,
   input: `${day}-sample`,
   part: 2,
   solve: part2,
@@ -115,6 +118,7 @@ await runPart({
 })
 
 await runPart({
+  year,
   input: day,
   part: 2,
   solve: part2,

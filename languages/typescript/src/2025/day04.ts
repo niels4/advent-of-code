@@ -1,8 +1,8 @@
-import { runPart } from "#src/lib/advent-of-code.ts"
+import { getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
 
-const day = "day04"
+const { day, year } = getDayAndYear(import.meta.filename)
 
-console.log(`Solving ${day}...\n`)
+console.log(`Solving for ${year}/${day}...\n`)
 
 const ROLL = "@"
 const EMPTY = "."
@@ -84,6 +84,7 @@ const part2 = (input: string) => {
 }
 
 await runPart({
+  year,
   input: `${day}-sample`,
   part: 1,
   solve: part1,
@@ -91,13 +92,15 @@ await runPart({
 })
 
 await runPart({
-  input: `${day}`,
+  year,
+  input: day,
   part: 1,
   solve: part1,
   output: "test",
 })
 
 await runPart({
+  year,
   input: `${day}-sample`,
   part: 2,
   solve: part2,
@@ -105,7 +108,8 @@ await runPart({
 })
 
 await runPart({
-  input: `${day}`,
+  year,
+  input: day,
   part: 2,
   solve: part2,
   output: "test",

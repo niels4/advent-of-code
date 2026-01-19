@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 
-DEFAULT_YEAR=2023
+DEFAULT_YEAR=2025
 
 # no external dependencies needed to run, no npm install needed
 
