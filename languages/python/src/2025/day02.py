@@ -1,14 +1,15 @@
 import math
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Callable
 
-from lib.advent_of_code import run_part
+from lib.advent_of_code import get_day_and_year, run_part
 from lib.math_util import is_divisible_by, is_odd
 
-year = "2025"
-day = "day02"
+file_path = Path(__file__).resolve()
+day, year = get_day_and_year(file_path)
 
-print(f"Solving day {day}...")
+print(f"Solving day {year}/{day}...\n")
 
 
 @dataclass

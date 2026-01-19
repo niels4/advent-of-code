@@ -1,12 +1,13 @@
 import math
+from pathlib import Path
 from typing import Final, Literal
 
-from lib.advent_of_code import run_part
+from lib.advent_of_code import get_day_and_year, run_part
 
-year = "2025"
-day = "day01"
+file_path = Path(__file__).resolve()
+day, year = get_day_and_year(file_path)
 
-print(f"Solving day {day}...")
+print(f"Solving day {year}/{day}...\n")
 
 type Direction = Literal[-1, 1]
 type DialTurn = int

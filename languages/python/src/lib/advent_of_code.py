@@ -89,3 +89,12 @@ def run_part(
                 print(expected)
                 print("Got:")
                 print(result)
+
+
+SOURCE_EXTENSION = ".py"
+
+
+def get_day_and_year(source_file_path: Path):
+    day = source_file_path.stem
+    year = source_file_path.parent.name
+    return day, year
