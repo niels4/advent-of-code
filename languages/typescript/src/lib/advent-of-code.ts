@@ -1,9 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises"
-import path from "node:path"
+import { basename, dirname, join } from "node:path"
 import { inspect as nodeInspect } from "node:util"
 import { copyString } from "./util.ts"
-
-const YEAR = process.env.AOC_YEAR ?? "2025"
 
 declare global {
   var inspect: (obj: unknown) => void
@@ -17,13 +15,14 @@ export type AocPart = 1 | 2
 export type OutputOption = "print" | "copy" | "write" | "test"
 export type AocSolveFunction = (input: string) => string | number
 
-const DATA_DIR = path.join("..", "..", "data", YEAR)
-const INPUT_DIR = path.join(DATA_DIR, "input")
-const OUTPUT_DIR = path.join(DATA_DIR, "output")
+const DATA_DIR = join("..", "..", "data")
+const INPUT_DIR = "input"
+const OUTPUT_DIR = "output"
 
-const createInputPath = (input: string) => path.join(INPUT_DIR, `${input}.input`)
+const createInputPath = (year: string, input: string) => join(DATA_DIR, year, INPUT_DIR, `${input}.input`)
 
-const createOutputPath = (input: string, part: AocPart) => path.join(OUTPUT_DIR, `${input}_${part}.output`)
+const createOutputPath = (year: string, input: string, part: AocPart) =>
+  join(DATA_DIR, year, OUTPUT_DIR, `${input}_${part}.output`)
 
 const red = "\u{001B}[31m"
 const green = "\u{001B}[32m"
@@ -32,13 +31,13 @@ const reset = "\u{001B}[0m"
 const checkmark = "✓"
 const cross = "✗"
 
-const readInput = async (inputFile: string): Promise<string> => {
-  const inputData = await readFile(createInputPath(inputFile))
+const readInput = async (year: string, inputFile: string): Promise<string> => {
+  const inputData = await readFile(createInputPath(year, inputFile))
   return inputData.toString().trim()
 }
 
-const writeOutput = async (inputFile: string, part: AocPart, result: string) => {
-  const outputFile = createOutputPath(inputFile, part)
+const writeOutput = async (year: string, inputFile: string, part: AocPart, result: string) => {
+  const outputFile = createOutputPath(year, inputFile, part)
   try {
     await writeFile(outputFile, result)
   } catch (e) {
@@ -46,8 +45,8 @@ const writeOutput = async (inputFile: string, part: AocPart, result: string) => 
   }
 }
 
-export const readExpectedOutput = async (inputFile: string, part: AocPart) => {
-  const outputFile = createOutputPath(inputFile, part)
+export const readExpectedOutput = async (year: string, inputFile: string, part: AocPart) => {
+  const outputFile = createOutputPath(year, inputFile, part)
   let expected: string
   try {
     expected = (await readFile(outputFile)).toString().trim()
@@ -60,13 +59,14 @@ export const readExpectedOutput = async (inputFile: string, part: AocPart) => {
 
 export type RunPartArgs = {
   input: string
+  year: string
   part: AocPart
   solve: AocSolveFunction
   output?: OutputOption
 }
 
-export const runPart = async ({ input: inputFile, part, solve, output = "print" }: RunPartArgs) => {
-  const input = await readInput(inputFile)
+export const runPart = async ({ year, input: inputFile, part, solve, output = "print" }: RunPartArgs) => {
+  const input = await readInput(year, inputFile)
   const result = String(solve(input)).trim()
 
   const runTitle = `output for input '${inputFile}' part ${part}:`
@@ -84,10 +84,10 @@ export const runPart = async ({ input: inputFile, part, solve, output = "print" 
     case "write":
       console.log(`Writing to file ${runTitle}`)
       console.log(result)
-      await writeOutput(inputFile, part, result)
+      await writeOutput(year, inputFile, part, result)
       break
     case "test": {
-      const expected = await readExpectedOutput(inputFile, part)
+      const expected = await readExpectedOutput(year, inputFile, part)
 
       if (result === expected) {
         console.log(`${green}${bold}${checkmark} Expected result matches ${runTitle}${reset}`)
@@ -103,4 +103,13 @@ export const runPart = async ({ input: inputFile, part, solve, output = "print" 
     }
   }
   console.log()
+}
+
+const sourceExtension = ".ts"
+
+export const getDayAndYear = (sourceFilePath: string) => {
+  const fileName = basename(sourceFilePath)
+  const day = fileName.substring(0, fileName.length - sourceExtension.length)
+  const year = basename(dirname(sourceFilePath))
+  return { day, year }
 }

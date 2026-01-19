@@ -1,21 +1,23 @@
-import { type AocSolveFunction, runPart } from "#src/lib/advent-of-code.ts"
+import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
 
-const day = "day00"
+const { day, year } = getDayAndYear(import.meta.filename)
 
-console.log(`Solving for ${day}...\n`)
+console.log(`Solving for ${year}/${day}...\n`)
 
 const part1: AocSolveFunction = (input: string) => {
-  console.log("part 1. input:")
+  console.log("input:")
   console.log(input)
-  return "42"
+  return 42
 }
 
 // const part2: AocSolveFunction = (input: string) => {
-//   console.log("part 2. input:")
+//   console.log("input:")
 //   console.log(input)
+//   return 44
 // }
 
 await runPart({
+  year,
   input: `${day}-sample`,
   part: 1,
   solve: part1,
@@ -23,6 +25,7 @@ await runPart({
 })
 
 // await runPart({
+//   year,
 //   input: day,
 //   part: 1,
 //   solve: part1,
@@ -30,6 +33,7 @@ await runPart({
 // })
 
 // await runPart({
+//   year,
 //   input: `${day}-sample`,
 //   part: 2,
 //   solve: part2,
@@ -37,6 +41,7 @@ await runPart({
 // })
 
 // await runPart({
+//   year,
 //   input: day,
 //   part: 2,
 //   solve: part2,
