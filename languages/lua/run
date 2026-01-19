@@ -1,9 +1,9 @@
 #!/usr/bin/env sh
 
-# Function to pad day with leading zero if less than 10
-pad_day() {
-    printf "%02d" $1
-}
+DEFAULT_YEAR=2021
+FILE_SUFFIX=".lua"
+SRC_DIR="src"
+
 
 # Check if an argument is provided
 if [ "$#" -ne 1 ]; then
@@ -11,6 +11,14 @@ if [ "$#" -ne 1 ]; then
     exit 1
 fi
 
+AOC_YEAR="$DEFAULT_YEAR"
+
+# Function to pad day with leading zero if less than 10
+pad_day() {
+    printf "%02d" $1
+}
+
 DAY=$(pad_day $1)
 
-LUA_PATH="src/?.lua;src/?/init.lua" luajit src/2025/day$DAY.lua
+export LUA_PATH="${SRC_DIR}/?.lua;${SRC_DIR}/?/init.lua"
+luajit "${SRC_DIR}/${AOC_YEAR}/day${DAY}${FILE_SUFFIX}"
