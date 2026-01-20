@@ -75,27 +75,3 @@ pad_day() {
 DAY=$(pad_day "$1")
 
 $COMMAND "${SRC_DIR}/${AOC_YEAR}/day${DAY}${FILE_SUFFIX}"
-
-# Function to pad day with leading zero if less than 10
-pad_day() {
-    printf "%02d" $1
-}
-
-# Check if an argument is provided
-if [ "$#" -ne 1 ]; then
-    echo "Usage: ./run <day>"
-    exit 1
-fi
-
-DAY=$(pad_day $1)
-
-if command -v python3 &>/dev/null; then
-    PYTHON=python3
-elif command -v python &>/dev/null; then
-    PYTHON=python
-else
-    echo "Python not found!"
-    exit 1
-fi
-
-PYTHONPATH="src" $PYTHON -m 2025.day$DAY
