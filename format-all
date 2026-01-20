@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+set -eu
+
+COMMAND="./format"
+
+
+for dir in "languages"/*; do
+    [ -d "$dir" ] || continue
+    
+    name=$(basename "$dir")
+    echo ""
+    echo "Running formatter for ${name}"
+
+    pushd $dir
+    $COMMAND
+    popd
+    echo ""
+done

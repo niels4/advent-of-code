@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+set -eu
+
+COMMAND="./check"
+
+
+for dir in "languages"/*; do
+    [ -d "$dir" ] || continue
+    
+    name=$(basename "$dir")
+    echo ""
+    echo "Running checks for ${name}"
+
+    pushd $dir
+    $COMMAND
+    popd
+    echo ""
+done

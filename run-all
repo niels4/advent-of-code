@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+set -eu
+
+COMMAND="./run all"
+
+
+for dir in "languages"/*; do
+    [ -d "$dir" ] || continue
+    
+    name=$(basename "$dir")
+    echo "Running all days for ${name}"
+
+    pushd $dir
+    $COMMAND
+    popd
+done
