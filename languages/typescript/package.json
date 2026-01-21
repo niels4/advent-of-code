@@ -12,7 +12,7 @@
   "scripts": {
     "format": "biome check --write",
     "lint": "biome check",
-    "typecheck": "npx tsc",
+    "typecheck": "tsc",
     "test": "npm run typecheck && npm run lint"
   },
   "devDependencies": {
