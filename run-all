@@ -10,7 +10,7 @@ for dir in "languages"/*; do
     name=$(basename "$dir")
     echo "Running all days for ${name}"
 
-    pushd $dir
+    cd "$dir"
     $COMMAND
-    popd
+    cd ../..
 done
