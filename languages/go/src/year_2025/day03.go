@@ -5,6 +5,7 @@ import (
 	"aoc-go/src/lib/iterator"
 	"aoc-go/src/lib/parse"
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -74,11 +75,43 @@ var Day03 aoc.AocDay = func(year string, day string) []aoc.PartSolver {
 		return iterator.SumInts(joltages)
 	}
 
-	// var part2 aoc.SolveFunction = func(input string) any {
-	// 	println("Got input:")
-	// 	println(input)
-	// 	return 44
-	// }
+	const NUM_BATTERIES = 12
+
+	findLargestJoltagePart2 := func(bank BatteryBank) int {
+		joltages := []int{}
+		prevMaxIndex := -1
+
+		for batteryIndex := range NUM_BATTERIES {
+			curMaxJoltage := 0
+			for searchIndex := prevMaxIndex + 1; searchIndex < len(bank)-(NUM_BATTERIES-batteryIndex-1); searchIndex++ {
+				joltage := bank[searchIndex]
+				if joltage > curMaxJoltage {
+					curMaxJoltage = joltage
+					prevMaxIndex = searchIndex
+				}
+				if joltage >= MAX_JOLTAGE {
+					break
+				}
+			}
+			joltages = append(joltages, curMaxJoltage)
+		}
+
+		joltageStrs := []string{}
+		for _, joltage := range joltages {
+			joltageStrs = append(joltageStrs, strconv.Itoa(joltage))
+		}
+
+		return parse.Int(strings.Join(joltageStrs, ""))
+	}
+
+	var part2 aoc.SolveFunction = func(input string) any {
+		banks := parseInput(input)
+		joltages := []int{}
+		for _, bank := range banks {
+			joltages = append(joltages, findLargestJoltagePart2(bank))
+		}
+		return iterator.SumInts(joltages)
+	}
 
 	return []aoc.PartSolver{
 		{
@@ -97,20 +130,20 @@ var Day03 aoc.AocDay = func(year string, day string) []aoc.PartSolver {
 			Output: aoc.Test,
 		},
 
-		// {
-		// 	Year:   year,
-		// 	Input:  fmt.Sprintf("%s-sample", day),
-		// 	Part:   2,
-		// 	Solve:  part2,
-		// 	Output: aoc.Test,
-		// },
+		{
+			Year:   year,
+			Input:  fmt.Sprintf("%s-sample", day),
+			Part:   2,
+			Solve:  part2,
+			Output: aoc.Test,
+		},
 
-		// {
-		// 	Year:   year,
-		// 	Input:  day,
-		// 	Part:   2,
-		// 	Solve:  part2,
-		// 	Output: aoc.Copy,
-		// },
+		{
+			Year:   year,
+			Input:  day,
+			Part:   2,
+			Solve:  part2,
+			Output: aoc.Test,
+		},
 	}
 }
