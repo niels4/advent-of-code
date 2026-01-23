@@ -29,6 +29,11 @@ if [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
     exit 0
 fi
 
+if [ "$1" = "all" ]; then
+    go run "$SRC_DIR" all
+    exit 0
+fi
+
 
 AOC_YEAR="${2:-$DEFAULT_YEAR}"
 
