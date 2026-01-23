@@ -12,6 +12,7 @@ import (
 var days = map[string]aoc.AocDay{
 	"2025/day01": y2025.Day01,
 	"2025/day02": y2025.Day02,
+	"2025/day03": y2025.Day03,
 }
 
 type aocArgs struct {
