@@ -2,7 +2,7 @@ import { spawn } from "node:child_process"
 import { readFile } from "node:fs/promises"
 
 /**
- * Copy currently only works with mac OS
+ * Copy uses mac OS pbcopy by default
  */
 const COPY_BIN = process.env.AOC_COPY_BIN ?? "pbcopy"
 
