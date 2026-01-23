@@ -2,20 +2,27 @@ package main
 
 import (
 	"fmt"
+	"os"
 
-  "aoc-go/src/year_2025"
+	aoc "aoc-go/src/lib/advent_of_code"
+	y2025 "aoc-go/src/year_2025"
 )
 
+var days = map[string]aoc.AocDay{
+	"2025/day01": y2025.Day01,
+	"2025/day02": y2025.Day01,
+	"2025/day10": y2025.Day01,
+}
 
 func main() {
-	fmt.Println("Hello, world")
+	year := os.Args[1]
+	day := os.Args[2]
+	key := fmt.Sprintf("%s/%s", year, day)
+	fmt.Printf("key: %s\n", key)
 
-	day01_result := year_2025.Day01()
-	fmt.Println(day01_result)
-
-	day02_result := year_2025.Day02()
-	fmt.Println(day02_result)
-
-	day10_result := year_2025.Day10()
-	fmt.Println(day10_result)
+	aoc_day := days[key]
+	day_result := aoc_day(year, day)
+	for _, part := range day_result {
+		aoc.RunPart(part)
+	}
 }
