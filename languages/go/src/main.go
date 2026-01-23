@@ -17,12 +17,12 @@ var days = map[string]aoc.AocDay{
 }
 
 var invalid_args_message = `INVALID ARGS:
-  ./run <year> <day>      # run a specific day
-  ./run all               # run all days for all years
+  ./go run <year> <day>      # run a specific day
+  ./go run all               # run all days for all years
 
 Examples:
-  ./run 2025 1            # run day 1 for the year 2025
-  ./run all               # run all days for all years
+  go run 2025 1            # run day 1 for the year 2025
+  go run all               # run all days for all years
 `
 
 type aocArgs struct {
