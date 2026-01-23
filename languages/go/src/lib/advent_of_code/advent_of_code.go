@@ -91,6 +91,11 @@ func RunPart(solver PartSolver) {
 		fmt.Printf("Printing %s/\n", runTitle)
 		fmt.Println(result)
 
+	case Copy:
+		fmt.Printf("Copying %s/\n", runTitle)
+		fmt.Println(result)
+		util.CopyString(result)
+
 	case Write:
 		fmt.Printf("Writing to file %s/\n", runTitle)
 		fmt.Println(result)
