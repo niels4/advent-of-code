@@ -60,6 +60,11 @@ func readInput(year string, inputFile string) string {
 	return util.ReadFileAndTrim(inputPath)
 }
 
+func writeOutput(year string, inputFile string, part AocPart, result string) {
+	outputPath := createOutputPath(year, inputFile, part)
+	util.WriteFile(outputPath, result)
+}
+
 func readExpectedOutput(year string, inputFile string, part AocPart) string {
 	outputPath := createOutputPath(year, inputFile, part)
 	return util.ReadFileAndTrim(outputPath)
@@ -84,7 +89,12 @@ func RunPart(solver PartSolver) {
 	switch solver.Output {
 	case Print:
 		fmt.Printf("Printing %s/\n", runTitle)
-		fmt.Printf("%s\n", result)
+		fmt.Println(result)
+
+	case Write:
+		fmt.Printf("Writing to file %s/\n", runTitle)
+		fmt.Println(result)
+		writeOutput(solver.Year, solver.Input, solver.Part, result)
 
 	case Test:
 		expected := readExpectedOutput(solver.Year, solver.Input, solver.Part)

@@ -15,3 +15,11 @@ func ReadFileAndTrim(path string) string {
 	}
 	return strings.TrimSpace(string(data))
 }
+
+func WriteFile(path, s string) {
+	err := os.WriteFile(path, []byte(s), 0644)
+	if err != nil {
+		fmt.Printf("Error writing file '%s':\n", path)
+		log.Fatalln(err)
+	}
+}
