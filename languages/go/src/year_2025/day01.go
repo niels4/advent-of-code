@@ -69,6 +69,41 @@ var Day01 aoc.AocDay = func(year string, day string) []aoc.PartSolver {
 		return doTurns(turns)
 	}
 
+	doTurnsPart2 := func(turns []dialTurn) int {
+		zeros := 0
+		position := START_POSITION
+
+		for _, turn := range turns {
+			prevPosition := position
+			position = mu.Modulu(position+turn, DIAL_SIZE)
+
+			if prevPosition+turn <= 0 {
+				// we turned left and either landed on 0 or rolled over 0
+
+				// if we weren't already on a 0, then we'll have seen at least 1 more 0
+				if prevPosition != 0 {
+					zeros++
+				}
+
+				// determine how many full turns remain
+				zeros += (-turn - prevPosition) / DIAL_SIZE
+			} else if prevPosition+turn >= DIAL_SIZE {
+				// we turned right and either landed on 0 or rolled over 0
+				zeros++
+
+				// determine how many full turns remain
+				zeros += (turn - (DIAL_SIZE - prevPosition)) / DIAL_SIZE
+			} // else we didn't land on or roll over 0
+		}
+
+		return zeros
+	}
+
+	var part2 aoc.SolveFunction = func(input string) any {
+		turns := parseInput(input)
+		return doTurnsPart2(turns)
+	}
+
 	return []aoc.PartSolver{
 		{
 			Year:   year,
@@ -83,6 +118,22 @@ var Day01 aoc.AocDay = func(year string, day string) []aoc.PartSolver {
 			Input:  day,
 			Part:   1,
 			Solve:  part1,
+			Output: aoc.Test,
+		},
+
+		{
+			Year:   year,
+			Input:  fmt.Sprintf("%s-sample", day),
+			Part:   2,
+			Solve:  part2,
+			Output: aoc.Test,
+		},
+
+		{
+			Year:   year,
+			Input:  day,
+			Part:   2,
+			Solve:  part2,
 			Output: aoc.Test,
 		},
 	}
