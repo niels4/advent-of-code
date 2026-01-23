@@ -3,8 +3,10 @@ package year_2025
 import (
 	aoc "aoc-go/src/lib/advent_of_code"
 	"aoc-go/src/lib/iterator"
+	mu "aoc-go/src/lib/math_util"
 	"aoc-go/src/lib/parse"
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -35,19 +37,26 @@ var Day02 aoc.AocDay = func(year string, day string) []aoc.PartSolver {
 		return ranges
 	}
 
-	var isInvalidId = func(id int) bool {
+	type InvalidItTest = func(int) bool
+
+	var isInvalidIdPart1 InvalidItTest = func(id int) bool {
 		idStr := fmt.Sprintf("%d", id)
+		if mu.IsOdd(len(idStr)) {
+			return false
+		}
+
 		midIndex := len(idStr) / 2
 		first := idStr[:midIndex]
 		second := idStr[midIndex:]
+
 		return first == second
 	}
 
-	var findInvalidIds = func(ranges []IdRange) []int {
+	var findInvalidIds = func(ranges []IdRange, isInvalid InvalidItTest) []int {
 		invalidIds := []int{}
 		for _, r := range ranges {
 			for id := r.start; id <= r.end; id++ {
-				if isInvalidId(id) {
+				if isInvalid(id) {
 					invalidIds = append(invalidIds, id)
 				}
 			}
@@ -57,17 +66,31 @@ var Day02 aoc.AocDay = func(year string, day string) []aoc.PartSolver {
 
 	var part1 aoc.SolveFunction = func(input string) any {
 		ranges := parseInput(input)
-		println("Got ranges:")
-		aoc.Inspect(ranges)
-		ids := findInvalidIds(ranges)
+		ids := findInvalidIds(ranges, isInvalidIdPart1)
 		return iterator.SumInts(ids)
 	}
 
-	// var part2 aoc.SolveFunction = func(input string) any {
-	// 	println("Got input:")
-	// 	println(input)
-	// 	return 44
-	// }
+	var isInvalidIdPart2 InvalidItTest = func(id int) bool {
+		idStr := strconv.Itoa(id)
+		maxSeqLength := len(idStr) / 2
+		for seqLength := 1; seqLength <= maxSeqLength; seqLength++ {
+			if !mu.IsDivisibleBy(len(idStr), seqLength) {
+				continue
+			}
+			seq := idStr[:seqLength]
+			seqRepeated := strings.Repeat(seq, len(idStr)/seqLength)
+			if seqRepeated == idStr {
+				return true
+			}
+		}
+		return false
+	}
+
+	var part2 aoc.SolveFunction = func(input string) any {
+		ranges := parseInput(input)
+		ids := findInvalidIds(ranges, isInvalidIdPart2)
+		return iterator.SumInts(ids)
+	}
 
 	return []aoc.PartSolver{
 		{
@@ -86,20 +109,20 @@ var Day02 aoc.AocDay = func(year string, day string) []aoc.PartSolver {
 			Output: aoc.Test,
 		},
 
-		// {
-		// 	Year:   year,
-		// 	Input:  fmt.Sprintf("%s-sample", day),
-		// 	Part:   2,
-		// 	Solve:  part2,
-		// 	Output: aoc.Test,
-		// },
+		{
+			Year:   year,
+			Input:  fmt.Sprintf("%s-sample", day),
+			Part:   2,
+			Solve:  part2,
+			Output: aoc.Test,
+		},
 
-		// {
-		// 	Year:   year,
-		// 	Input:  day,
-		// 	Part:   2,
-		// 	Solve:  part2,
-		// 	Output: aoc.Copy,
-		// },
+		{
+			Year:   year,
+			Input:  day,
+			Part:   2,
+			Solve:  part2,
+			Output: aoc.Test,
+		},
 	}
 }
