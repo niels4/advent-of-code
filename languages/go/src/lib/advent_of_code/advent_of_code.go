@@ -16,10 +16,12 @@ type SolveFunction = func(string) any
 type AocPart = int
 type OutputOption = string
 
-var Print OutputOption = "print"
-var Write OutputOption = "write"
-var Copy OutputOption = "copy"
-var Test OutputOption = "test"
+const (
+	Print OutputOption = "print"
+	Write OutputOption = "write"
+	Copy  OutputOption = "copy"
+	Test  OutputOption = "test"
+)
 
 type PartSolver struct {
 	Year   string
@@ -70,12 +72,14 @@ func readExpectedOutput(year string, inputFile string, part AocPart) string {
 	return util.ReadFileAndTrim(outputPath)
 }
 
-var red = "\u001b[31m"
-var green = "\u001b[32m"
-var bold = "\u001b[1m"
-var reset = "\u001b[0m"
-var checkmark = "✓"
-var cross = "✗"
+const (
+	red       = "\u001b[31m"
+	green     = "\u001b[32m"
+	bold      = "\u001b[1m"
+	reset     = "\u001b[0m"
+	checkmark = "✓"
+	cross     = "✗"
+)
 
 func RunPart(solver PartSolver) {
 	inputContent := readInput(solver.Year, solver.Input)
