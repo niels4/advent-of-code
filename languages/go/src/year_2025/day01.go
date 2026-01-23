@@ -10,6 +10,7 @@ import (
 )
 
 var Day01 aoc.AocDay = func(year string, day string) []aoc.PartSolver {
+	fmt.Printf("Solving %s/%s...\n", year, day)
 
 	const (
 		DIAL_SIZE      = 100
