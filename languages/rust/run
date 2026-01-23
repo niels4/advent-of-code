@@ -1,0 +1,46 @@
+#!/usr/bin/env sh
+set -eu
+
+DEFAULT_YEAR=2025
+
+print_help() {
+    cat <<EOF
+Usage:
+  ./run <day> [year]      # run a specific day
+  ./run all               # run all days for all years
+  ./run --help | -h       # print this message
+
+Examples:
+  ./run 1                 # run day 1 for the default year (${DEFAULT_YEAR})
+  ./run 1 2023            # run day 1 for the year 2023
+  ./run all               # run all days for all years
+EOF
+}
+
+# Require at least 1 argument for the day, allow an optional 2nd argument for year
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+    print_help
+    exit 1
+fi
+
+if [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
+    print_help
+    exit 0
+fi
+
+if [ "$1" = "all" ]; then
+    cargo run -- all
+    exit 0
+fi
+
+
+AOC_YEAR="${2:-$DEFAULT_YEAR}"
+
+# Function to pad day with leading zero if less than 10
+pad_day() {
+    printf "%02d" "$1"
+}
+
+DAY="day$(pad_day "$1")"
+
+cargo run -- "$AOC_YEAR" "$DAY"
