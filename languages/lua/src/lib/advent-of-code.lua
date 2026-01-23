@@ -3,14 +3,25 @@ local su = require("lib.string-util")
 
 local trim = su.trim
 
+local M = {}
+
 ---@param thing any
 function _G.inspect(thing)
 	print(util.dump(thing))
 end
 
+---@alias AocSolveFunction fun(input: string): string | number
 ---@alias AocPart 1 | 2
 ---@alias OutputOption 'print' | 'copy' | 'write' | 'test'
----@alias AocSolveFunction fun(input: string): string | number
+---
+---@type OutputOption
+M.PRINT = "print"
+---@type OutputOption
+M.COPY = "copy"
+---@type OutputOption
+M.WRITE = "write"
+---@type OutputOption
+M.TEST = "test"
 
 local DATA_DIR = "../../data/"
 local OUTPUT_DIR = "/output/"
@@ -29,24 +40,6 @@ end
 local function create_output_path(year, input_name, part)
 	return DATA_DIR .. year .. OUTPUT_DIR .. input_name .. "_" .. part .. ".output"
 end
-
-local red = "\u{001B}[31m"
-local green = "\u{001B}[32m"
-local bold = "\u{001B}[1m"
-local reset = "\u{001B}[0m"
-local checkmark = "✓"
-local cross = "✗"
-
-local M = {}
-
----@type OutputOption
-M.PRINT = "print"
----@type OutputOption
-M.COPY = "copy"
----@type OutputOption
-M.WRITE = "write"
----@type OutputOption
-M.TEST = "test"
 
 ---@param year string
 ---@param input_file string
@@ -73,6 +66,13 @@ local function read_expected_output(year, input_file, part)
 	local output_file = create_output_path(year, input_file, part)
 	return util.read_file_and_trim(output_file)
 end
+
+local red = "\u{001B}[31m"
+local green = "\u{001B}[32m"
+local bold = "\u{001B}[1m"
+local reset = "\u{001B}[0m"
+local checkmark = "✓"
+local cross = "✗"
 
 ---@class RunPartArgs
 ---@field year string

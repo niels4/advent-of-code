@@ -2,7 +2,7 @@ import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-o
 
 const { day, year } = getDayAndYear(import.meta.filename)
 
-console.log(`Solving for ${year}/${day}...\n`)
+console.log(`Solving ${year}/${day}...\n`)
 
 const part1: AocSolveFunction = (input: string) => {
   console.log("input:")

@@ -3,7 +3,7 @@ import { sum } from "#src/lib/iterator.ts"
 
 const { day, year } = getDayAndYear(import.meta.filename)
 
-console.log(`Solving for ${year}/${day}...\n`)
+console.log(`Solving ${year}/${day}...\n`)
 
 const parseInput = (input: string): string[] => {
   return input.split("\n")

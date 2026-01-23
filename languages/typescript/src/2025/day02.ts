@@ -5,7 +5,7 @@ import { type Integer, parseInteger } from "#src/lib/parse.ts"
 
 const { day, year } = getDayAndYear(import.meta.filename)
 
-console.log(`Solving for ${year}/${day}...\n`)
+console.log(`Solving ${year}/${day}...\n`)
 
 type Range = {
   start: Integer

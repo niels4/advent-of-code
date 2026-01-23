@@ -1,7 +1,7 @@
-import { readFile, writeFile } from "node:fs/promises"
+import { writeFile } from "node:fs/promises"
 import { basename, dirname, join } from "node:path"
 import { inspect as nodeInspect } from "node:util"
-import { copyString } from "./util.ts"
+import { copyString, readFileAndTrim } from "./util.ts"
 
 declare global {
   var inspect: (obj: unknown) => void
@@ -24,38 +24,27 @@ const createInputPath = (year: string, input: string) => join(DATA_DIR, year, IN
 const createOutputPath = (year: string, input: string, part: AocPart) =>
   join(DATA_DIR, year, OUTPUT_DIR, `${input}_${part}.output`)
 
+const readInput = async (year: string, inputFile: string): Promise<string> => {
+  const inputPath = createInputPath(year, inputFile)
+  return readFileAndTrim(inputPath)
+}
+
+const writeOutput = async (year: string, inputFile: string, part: AocPart, result: string) => {
+  const outputPath = createOutputPath(year, inputFile, part)
+  await writeFile(outputPath, result)
+}
+
+export const readExpectedOutput = async (year: string, inputFile: string, part: AocPart) => {
+  const outputFile = createOutputPath(year, inputFile, part)
+  return readFileAndTrim(outputFile)
+}
+
 const red = "\u{001B}[31m"
 const green = "\u{001B}[32m"
 const bold = "\u{001B}[1m"
 const reset = "\u{001B}[0m"
 const checkmark = "✓"
 const cross = "✗"
-
-const readInput = async (year: string, inputFile: string): Promise<string> => {
-  const inputData = await readFile(createInputPath(year, inputFile))
-  return inputData.toString().trim()
-}
-
-const writeOutput = async (year: string, inputFile: string, part: AocPart, result: string) => {
-  const outputFile = createOutputPath(year, inputFile, part)
-  try {
-    await writeFile(outputFile, result)
-  } catch (e) {
-    console.log("Error writing to file:", e)
-  }
-}
-
-export const readExpectedOutput = async (year: string, inputFile: string, part: AocPart) => {
-  const outputFile = createOutputPath(year, inputFile, part)
-  let expected: string
-  try {
-    expected = (await readFile(outputFile)).toString().trim()
-  } catch (e) {
-    throw new Error(`Could not read output file at ${outputFile}: ${e}`)
-  }
-
-  return expected
-}
 
 export type RunPartArgs = {
   year: string

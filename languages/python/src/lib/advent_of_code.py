@@ -3,9 +3,9 @@ from typing import Callable, Final, Literal
 
 from lib.util import copy_string
 
+type AocSolveFunction = Callable[[str], str | int | float]
 type AocPart = Literal[1, 2]
 type OutputOption = Literal["print", "copy", "write", "test"]
-type AocSolveFunction = Callable[[str], str | int | float]
 
 DATA_DIR: Final = Path("..") / ".." / "data"
 INPUT_DIR: Final = "input"
@@ -18,14 +18,6 @@ def create_input_path(year: str, input_name: str) -> Path:
 
 def create_output_path(year: str, input_name: str, part: AocPart) -> Path:
     return DATA_DIR / year / OUTPUT_DIR / f"{input_name}_{part}.output"
-
-
-RED: Final = "\u001b[31m"
-GREEN: Final = "\u001b[32m"
-BOLD: Final = "\u001b[1m"
-RESET: Final = "\u001b[0m"
-CHECKMARK: Final = "✓"
-CROSS: Final = "✗"
 
 
 def read_input(year: str, day: str) -> str:
@@ -41,6 +33,14 @@ def write_output(year: str, day: str, part: AocPart, result: str) -> None:
 def read_expected_output(year: str, day: str, part: AocPart) -> str:
     file_path = create_output_path(year, day, part)
     return Path(file_path).read_text().strip()
+
+
+RED: Final = "\u001b[31m"
+GREEN: Final = "\u001b[32m"
+BOLD: Final = "\u001b[1m"
+RESET: Final = "\u001b[0m"
+CHECKMARK: Final = "✓"
+CROSS: Final = "✗"
 
 
 def run_part(
