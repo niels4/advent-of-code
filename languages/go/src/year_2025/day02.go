@@ -6,31 +6,50 @@ import (
 )
 
 var Day02 aoc.AocDay = func(year string, day string) []aoc.PartSolver {
-	fmt.Printf("Solving for %s/%s...", year, day)
 
 	var part1 aoc.SolveFunction = func(input string) any {
-		fmt.Println("Got input:")
-		fmt.Println(input)
+		println("Got input:")
+		println(input)
 		return 42
 	}
 
-	result := []aoc.PartSolver{}
+	// var part2 aoc.SolveFunction = func(input string) any {
+	// 	println("Got input:")
+	// 	println(input)
+	// 	return 44
+	// }
 
-	result = append(result, aoc.PartSolver{
-		Year:   year,
-		Input:  fmt.Sprintf("%s-sample", day),
-		Part:   1,
-		Solve:  part1,
-		Output: aoc.Test,
-	})
+	return []aoc.PartSolver{
+		{
+			Year:   year,
+			Input:  fmt.Sprintf("%s-sample", day),
+			Part:   1,
+			Solve:  part1,
+			Output: aoc.Test,
+		},
 
-	result = append(result, aoc.PartSolver{
-		Year:   year,
-		Input:  day,
-		Part:   1,
-		Solve:  part1,
-		Output: aoc.Test,
-	})
+		// {
+		// 	Year:   year,
+		// 	Input:  day,
+		// 	Part:   1,
+		// 	Solve:  part1,
+		// 	Output: aoc.Copy,
+		// },
 
-	return result
+		// {
+		// 	Year:   year,
+		// 	Input:  fmt.Sprintf("%s-sample", day),
+		// 	Part:   2,
+		// 	Solve:  part2,
+		// 	Output: aoc.Test,
+		// },
+
+		// {
+		// 	Year:   year,
+		// 	Input:  day,
+		// 	Part:   2,
+		// 	Solve:  part2,
+		// 	Output: aoc.Copy,
+		// },
+	}
 }
