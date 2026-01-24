@@ -28,7 +28,9 @@ fn main() {
 
     if let Some(func) = days.get(key.as_str()) {
         let parts = func(&year, &day);
-        run_part(&parts[0]);
+        for part in parts {
+            run_part(&part);
+        }
     } else {
         eprintln!("Unknown year/day: {}", key);
         std::process::exit(1);
