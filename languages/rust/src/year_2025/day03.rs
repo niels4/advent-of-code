@@ -2,6 +2,7 @@ use crate::aoc_lib::advent_of_code::{AocPart, run_part};
 use crate::aoc_lib::advent_of_code::{OutputOption, RunPartArgs};
 
 const MAX_JOLTAGE: u8 = 9;
+const NUM_BATTERIES: u8 = 12;
 
 pub fn day03(year: &str, day: &str) {
     println!("\nSolving {year}/{day}...");
@@ -29,7 +30,7 @@ pub fn day03(year: &str, day: &str) {
             if next_joltage > joltage1 {
                 joltage1 = next_joltage;
                 joltage1_index = i;
-                if joltage1 > MAX_JOLTAGE {
+                if joltage1 >= MAX_JOLTAGE {
                     break;
                 }
             }
@@ -39,7 +40,7 @@ pub fn day03(year: &str, day: &str) {
             let next_joltage = bank[i];
             if next_joltage > joltage2 {
                 joltage2 = next_joltage;
-                if joltage2 > MAX_JOLTAGE {
+                if joltage2 >= MAX_JOLTAGE {
                     break;
                 }
             }
@@ -58,11 +59,44 @@ pub fn day03(year: &str, day: &str) {
         result.to_string()
     }
 
-    // fn part2(input: &str) -> String {
-    //     println!("Got input:");
-    //     println!("{input}");
-    //     "42".to_string()
-    // }
+    fn find_largest_joltage_part2(bank: BatteryBank) -> u64 {
+        let mut joltages: Vec<Battery> = Vec::new();
+        let mut prev_max_index = 0;
+
+        for battery_index in 0..NUM_BATTERIES {
+            let mut current_max = 0;
+            for search_index in
+                prev_max_index..bank.len() - (NUM_BATTERIES - battery_index - 1) as usize
+            {
+                let cur_joltage = bank[search_index];
+                if cur_joltage > current_max {
+                    current_max = cur_joltage;
+                    prev_max_index = search_index;
+                    if current_max >= MAX_JOLTAGE {
+                        break;
+                    }
+                }
+            }
+            joltages.push(current_max);
+            prev_max_index += 1;
+        }
+
+        let result: u64 = joltages
+            .iter()
+            .map(|b| b.to_string())
+            .collect::<String>()
+            .parse()
+            .expect("Digits only, parse cannot fail");
+
+        result
+    }
+
+    fn part2(input: &str) -> String {
+        let banks = parse_input(input);
+        let joltages = banks.map(find_largest_joltage_part2);
+        let result: u64 = joltages.sum();
+        result.to_string()
+    }
 
     run_part(RunPartArgs {
         year: year.to_string(),
@@ -80,19 +114,19 @@ pub fn day03(year: &str, day: &str) {
         output: OutputOption::Test,
     });
 
-    // run_part(RunPartArgs {
-    //     year: year.to_string(),
-    //     input: format!("{day}-sample"),
-    //     part: AocPart::Two,
-    //     solve: part2,
-    //     output: OutputOption::Test,
-    // });
+    run_part(RunPartArgs {
+        year: year.to_string(),
+        input: format!("{day}-sample"),
+        part: AocPart::Two,
+        solve: part2,
+        output: OutputOption::Test,
+    });
 
-    // run_part(RunPartArgs {
-    //     year: year.to_string(),
-    //     input: day.to_string(),
-    //     part: AocPart::Two,
-    //     solve: part2,
-    //     output: OutputOption::Copy,
-    // });
+    run_part(RunPartArgs {
+        year: year.to_string(),
+        input: day.to_string(),
+        part: AocPart::Two,
+        solve: part2,
+        output: OutputOption::Test,
+    });
 }
