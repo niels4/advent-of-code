@@ -11,9 +11,9 @@ global.inspect = (obj: unknown) => {
   console.log(nodeInspect(obj, { depth: null, colors: true }))
 }
 
+export type AocSolveFunction = (input: string) => string | number
 export type AocPart = 1 | 2
 export type OutputOption = "print" | "copy" | "write" | "test"
-export type AocSolveFunction = (input: string) => string | number
 
 const DATA_DIR = join("..", "..", "data")
 const INPUT_DIR = "input"
