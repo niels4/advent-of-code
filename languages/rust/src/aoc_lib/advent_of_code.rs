@@ -1,4 +1,4 @@
-use std::fmt;
+use std::fmt::{self};
 use std::path::PathBuf;
 
 use crate::aoc_lib::util::read_file_and_trim;
@@ -89,14 +89,45 @@ pub fn read_expected_output(year: &str, input: &str, part: AocPart) -> String {
     read_file_and_trim(&output_path)
 }
 
+const RED: &str = "\u{001B}[31m";
+const GREEN: &str = "\u{001B}[32m";
+const BOLD: &str = "\u{001B}[1m";
+const RESET: &str = "\u{001B}[0m";
+const CHECKMARK: &str = "✓";
+const CROSS: &str = "✗";
+
 pub fn run_part(solver: &PartSolver) {
     let input_content = read_input(&solver.year, &solver.input);
-    let result = (solver.solve)(&input_content);
+    let result = format!("{}", (solver.solve)(&input_content));
 
-    let expected_output = read_expected_output(&solver.year, &solver.input, solver.part);
+    let run_title = format!("output for input '{}' part {}:", solver.input, solver.part);
 
-    if solver.output == OutputOption::Print {
-        println!("Got result! {}", result);
-        println!("Expected: {}", expected_output)
+    println!("");
+    match solver.output {
+        OutputOption::Print => {
+            println!("Printing {run_title}");
+            println!("{}", result);
+        }
+        OutputOption::Copy => {
+            println!("Copying {run_title}");
+            println!("{}", result);
+        }
+        OutputOption::Write => {
+            println!("Writing {run_title}");
+            println!("{}", result);
+        }
+        OutputOption::Test => {
+            let expected = read_expected_output(&solver.year, &solver.input, solver.part);
+            if result == expected {
+                println!("{GREEN}{BOLD}{CHECKMARK} Expected result matches {run_title}{RESET}");
+                println!("{}", result);
+            } else {
+                println!("{RED}{BOLD}{CROSS} Expected result does NOT match {run_title}{RESET}");
+                println!("Expected:");
+                println!("{}", expected);
+                println!("Got:");
+                println!("{}", result);
+            }
+        }
     }
 }

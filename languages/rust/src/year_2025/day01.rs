@@ -5,7 +5,7 @@ const DIAL_SIZE: i64 = 100;
 const START_POSITION: i64 = 50;
 
 pub fn day01(year: &str, day: &str) -> Vec<PartSolver> {
-    println!("Hello from Year 2025, Day 01!");
+    println!("\nSolving {year}/{day}...");
 
     fn parse_direction(direction_byte: u8) -> i64 {
         match direction_byte as char {
@@ -61,14 +61,14 @@ pub fn day01(year: &str, day: &str) -> Vec<PartSolver> {
             input: format!("{day}-sample"),
             part: AocPart::One,
             solve: part1,
-            output: OutputOption::Print,
+            output: OutputOption::Test,
         },
         PartSolver {
             year: year.to_string(),
             input: day.to_string(),
             part: AocPart::One,
             solve: part1,
-            output: OutputOption::Print,
+            output: OutputOption::Test,
         },
     ]
 }
