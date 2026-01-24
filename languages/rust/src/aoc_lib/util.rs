@@ -1,6 +1,11 @@
+use std::env;
+use std::fs;
 use std::io::Write;
+use std::path::Path;
 use std::process::{Command, Stdio};
-use std::{fs, path::Path};
+
+const COPY_BIN_VAR: &str = "AOC_COPY_BIN";
+const DEFAULT_COPY_BIN: &str = "pbcopy";
 
 pub fn read_file_and_trim(path: &Path) -> String {
     let content = fs::read_to_string(path)
@@ -13,7 +18,9 @@ pub fn write_file(path: &Path, content: &str) {
 }
 
 pub fn copy_string(s: &str) {
-    let mut child = Command::new("pbcopy")
+    let copy_bin = env::var(&COPY_BIN_VAR).unwrap_or_else(|_| DEFAULT_COPY_BIN.to_string());
+
+    let mut child = Command::new(&copy_bin)
         .stdin(Stdio::piped())
         .spawn()
         .expect("failed to spawn pbcopy");
