@@ -1,7 +1,7 @@
 use std::fmt::{self};
 use std::path::PathBuf;
 
-use crate::aoc_lib::util::read_file_and_trim;
+use crate::aoc_lib::util::{read_file_and_trim, write_file};
 
 pub type AocSolveFunction = fn(input: &str) -> AocOutput;
 
@@ -84,6 +84,11 @@ pub fn read_input(year: &str, input: &str) -> String {
     read_file_and_trim(&input_path)
 }
 
+pub fn write_output(year: &str, input: &str, part: AocPart, result: &str) {
+    let output_path = create_output_path(year, input, part);
+    write_file(&output_path, result);
+}
+
 pub fn read_expected_output(year: &str, input: &str, part: AocPart) -> String {
     let output_path = create_output_path(year, input, part);
     read_file_and_trim(&output_path)
@@ -113,8 +118,9 @@ pub fn run_part(solver: &PartSolver) {
             println!("{}", result);
         }
         OutputOption::Write => {
-            println!("Writing {run_title}");
+            println!("Writing to file {run_title}");
             println!("{}", result);
+            write_output(&solver.year, &solver.input, solver.part, &result);
         }
         OutputOption::Test => {
             let expected = read_expected_output(&solver.year, &solver.input, solver.part);
