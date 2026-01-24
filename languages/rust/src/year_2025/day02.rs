@@ -31,7 +31,7 @@ pub fn day02(year: &str, day: &str) {
         IdRange { start, end }
     }
 
-    fn parse_input(input: &str) -> impl Iterator<Item = IdRange> + '_ {
+    fn parse_input(input: &str) -> impl Iterator<Item = IdRange> {
         input.split(",").map(parse_id_range)
     }
 
