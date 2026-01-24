@@ -1,4 +1,7 @@
 use std::fmt;
+use std::path::PathBuf;
+
+use crate::aoc_lib::util::read_file_and_trim;
 
 pub type AocSolveFunction = fn(input: &str) -> AocOutput;
 
@@ -56,14 +59,44 @@ pub struct PartSolver {
 
 pub type AocDay = fn(year: &str, day: &str) -> Vec<PartSolver>;
 
+const DATA_DIR: &str = "../../data";
+const INPUT_DIR: &str = "input";
+const OUTPUT_DIR: &str = "output";
+
+pub fn create_input_path(year: &str, input: &str) -> PathBuf {
+    let mut path = PathBuf::from(DATA_DIR);
+    path.push(year);
+    path.push(INPUT_DIR);
+    path.push(format!("{}.input", input));
+    path
+}
+
+pub fn create_output_path(year: &str, input_file: &str, part: AocPart) -> PathBuf {
+    let mut path = PathBuf::from(DATA_DIR);
+    path.push(year);
+    path.push(OUTPUT_DIR);
+    path.push(format!("{}_{}.output", input_file, part));
+    path
+}
+
+pub fn read_input(year: &str, input: &str) -> String {
+    let input_path = create_input_path(year, input);
+    read_file_and_trim(&input_path)
+}
+
+pub fn read_expected_output(year: &str, input: &str, part: AocPart) -> String {
+    let output_path = create_output_path(year, input, part);
+    read_file_and_trim(&output_path)
+}
+
 pub fn run_part(solver: &PartSolver) {
-    let input = format!(
-        "{}/{} part {} INPUT!",
-        solver.year, solver.input, solver.part
-    );
-    let result = (solver.solve)(&input);
+    let input_content = read_input(&solver.year, &solver.input);
+    let result = (solver.solve)(&input_content);
+
+    let expected_output = read_expected_output(&solver.year, &solver.input, solver.part);
 
     if solver.output == OutputOption::Print {
-        println!("Got result! {}", result)
+        println!("Got result! {}", result);
+        println!("Expected: {}", expected_output)
     }
 }
