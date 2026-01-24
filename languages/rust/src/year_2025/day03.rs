@@ -21,14 +21,14 @@ pub fn day03(year: &str, day: &str) {
     }
 
     fn find_largest_joltage_part1(bank: BatteryBank) -> u64 {
-        let mut joltage1 = 1;
+        let mut joltage1 = 0;
         let mut joltage1_index = 0;
         let mut joltage2 = 0;
+        let bank_len = bank.len();
 
-        for i in 0..bank.len() - 1 {
-            let next_joltage = bank[i];
-            if next_joltage > joltage1 {
-                joltage1 = next_joltage;
+        for (i, next_joltage) in bank.iter().enumerate().take(bank_len - 1) {
+            if *next_joltage > joltage1 {
+                joltage1 = *next_joltage;
                 joltage1_index = i;
                 if joltage1 >= MAX_JOLTAGE {
                     break;
@@ -36,10 +36,9 @@ pub fn day03(year: &str, day: &str) {
             }
         }
 
-        for i in joltage1_index + 1..bank.len() {
-            let next_joltage = bank[i];
-            if next_joltage > joltage2 {
-                joltage2 = next_joltage;
+        for next_joltage in bank.iter().skip(joltage1_index + 1) {
+            if *next_joltage > joltage2 {
+                joltage2 = *next_joltage;
                 if joltage2 >= MAX_JOLTAGE {
                     break;
                 }
@@ -60,17 +59,21 @@ pub fn day03(year: &str, day: &str) {
     }
 
     fn find_largest_joltage_part2(bank: BatteryBank) -> u64 {
+        let bank_len = bank.len();
         let mut joltages: Vec<Battery> = Vec::new();
         let mut prev_max_index = 0;
 
         for battery_index in 0..NUM_BATTERIES {
             let mut current_max = 0;
-            for search_index in
-                prev_max_index..bank.len() - (NUM_BATTERIES - battery_index - 1) as usize
+
+            for (search_index, cur_joltage) in bank
+                .iter()
+                .enumerate()
+                .take(bank_len - (NUM_BATTERIES - battery_index - 1) as usize)
+                .skip(prev_max_index)
             {
-                let cur_joltage = bank[search_index];
-                if cur_joltage > current_max {
-                    current_max = cur_joltage;
+                if *cur_joltage > current_max {
+                    current_max = *cur_joltage;
                     prev_max_index = search_index;
                     if current_max >= MAX_JOLTAGE {
                         break;
