@@ -6,7 +6,6 @@ use crate::aoc_lib::util::{copy_string, read_file_and_trim, write_file};
 pub type AocSolveFunction = fn(input: &str) -> String;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[allow(dead_code)]
 pub enum AocPart {
     One = 1,
     Two = 2,
