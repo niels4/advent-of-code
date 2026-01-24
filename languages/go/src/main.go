@@ -46,7 +46,18 @@ func validateArgs(args []string) aocArgs {
 	return aocArgs{year: args[1], day: args[2]}
 }
 
-func getAocDayParts(year string, day string) []aoc.PartSolver {
+func runAllDays() {
+	for key, dayRunner := range days {
+		yearAndDay := strings.Split(key, "/")
+		year, day := yearAndDay[0], yearAndDay[1]
+		if year == "" || day == "" {
+			log.Fatalf("Invalid key in days map in main.go: '%s'\n", key)
+		}
+		dayRunner(year, day)
+	}
+}
+
+func runSingleDay(year string, day string) {
 	key := fmt.Sprintf("%s/%s", year, day)
 
 	aocDay := days[key]
@@ -55,24 +66,7 @@ func getAocDayParts(year string, day string) []aoc.PartSolver {
 		log.Fatalf("FATAL ERROR:\n'%s' day entry does not exist for year/day\nDid you forget to add it to the days map in main.go?\n", key)
 	}
 
-	return aocDay(year, day)
-}
-
-func runAllParts(parts []aoc.PartSolver) {
-	for _, part := range parts {
-		aoc.RunPart(part)
-	}
-}
-
-func runAllDays() {
-	for key, dayRunner := range days {
-		yearAndDay := strings.Split(key, "/")
-		year, day := yearAndDay[0], yearAndDay[1]
-		if year == "" || day == "" {
-			log.Fatalf("Invalid key in days map in main.go: '%s'\n", key)
-		}
-		runAllParts(dayRunner(year, day))
-	}
+	aocDay(year, day)
 }
 
 func main() {
@@ -82,7 +76,7 @@ func main() {
 		runAllDays()
 	} else {
 		year, day := args.year, args.day
-		runAllParts(getAocDayParts(year, day))
+		runSingleDay(year, day)
 	}
 
 }

@@ -23,15 +23,7 @@ const (
 	Test  OutputOption = "test"
 )
 
-type PartSolver struct {
-	Year   string
-	Input  string
-	Part   AocPart
-	Solve  SolveFunction
-	Output OutputOption
-}
-
-type AocDay = func(string, string) []PartSolver
+type AocDay = func(string, string)
 
 const (
 	dataDir   = ".." + string(filepath.Separator) + ".." + string(filepath.Separator) + "data"
@@ -81,7 +73,15 @@ const (
 	cross     = "✗"
 )
 
-func RunPart(solver PartSolver) {
+type RunPartArgs struct {
+	Year   string
+	Input  string
+	Part   AocPart
+	Solve  SolveFunction
+	Output OutputOption
+}
+
+func RunPart(solver RunPartArgs) {
 	inputContent := readInput(solver.Year, solver.Input)
 	runTitle := fmt.Sprintf("output for input '%s' part %d:", solver.Input, solver.Part)
 

@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-var Day02 aoc.AocDay = func(year string, day string) []aoc.PartSolver {
+var Day02 aoc.AocDay = func(year string, day string) {
 	fmt.Printf("Solving %s/%s...\n", year, day)
 
 	type IdRange struct {
@@ -92,37 +92,35 @@ var Day02 aoc.AocDay = func(year string, day string) []aoc.PartSolver {
 		return iterator.SumInts(ids)
 	}
 
-	return []aoc.PartSolver{
-		{
-			Year:   year,
-			Input:  fmt.Sprintf("%s-sample", day),
-			Part:   1,
-			Solve:  part1,
-			Output: aoc.Test,
-		},
+	aoc.RunPart(aoc.RunPartArgs{
+		Year:   year,
+		Input:  fmt.Sprintf("%s-sample", day),
+		Part:   1,
+		Solve:  part1,
+		Output: aoc.Test,
+	})
 
-		{
-			Year:   year,
-			Input:  day,
-			Part:   1,
-			Solve:  part1,
-			Output: aoc.Test,
-		},
+	aoc.RunPart(aoc.RunPartArgs{
+		Year:   year,
+		Input:  day,
+		Part:   1,
+		Solve:  part1,
+		Output: aoc.Test,
+	})
 
-		{
-			Year:   year,
-			Input:  fmt.Sprintf("%s-sample", day),
-			Part:   2,
-			Solve:  part2,
-			Output: aoc.Test,
-		},
+	aoc.RunPart(aoc.RunPartArgs{
+		Year:   year,
+		Input:  fmt.Sprintf("%s-sample", day),
+		Part:   2,
+		Solve:  part2,
+		Output: aoc.Test,
+	})
 
-		{
-			Year:   year,
-			Input:  day,
-			Part:   2,
-			Solve:  part2,
-			Output: aoc.Test,
-		},
-	}
+	aoc.RunPart(aoc.RunPartArgs{
+		Year:   year,
+		Input:  day,
+		Part:   2,
+		Solve:  part2,
+		Output: aoc.Test,
+	})
 }
