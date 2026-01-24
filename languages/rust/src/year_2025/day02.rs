@@ -1,6 +1,6 @@
 use crate::aoc_lib::advent_of_code::{AocPart, run_part};
 use crate::aoc_lib::advent_of_code::{OutputOption, RunPartArgs};
-use crate::aoc_lib::math_util::is_odd;
+use crate::aoc_lib::math_util::{is_divisible_by, is_odd};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct IdRange {
@@ -45,7 +45,7 @@ pub fn day02(year: &str, day: &str) {
         first == second
     }
 
-    fn find_invalid_ids<I>(id_ranges: I) -> Vec<usize>
+    fn find_invalid_ids<I>(id_ranges: I, is_invalid: fn(usize) -> bool) -> Vec<usize>
     where
         I: Iterator<Item = IdRange>,
     {
@@ -54,7 +54,7 @@ pub fn day02(year: &str, day: &str) {
         for id_range in id_ranges {
             let IdRange { start, end } = id_range;
             for next_id in start..=end {
-                if is_invalid_id(next_id) {
+                if is_invalid(next_id) {
                     result.push(next_id);
                 }
             }
@@ -65,16 +65,35 @@ pub fn day02(year: &str, day: &str) {
 
     fn part1(input: &str) -> String {
         let id_ranges = parse_input(input);
-        let invalid_ids = find_invalid_ids(id_ranges);
+        let invalid_ids = find_invalid_ids(id_ranges, is_invalid_id);
         let result: usize = invalid_ids.iter().sum();
         result.to_string()
     }
 
-    // fn part2(input: &str) -> String {
-    //     println!("Got input:");
-    //     println!("{input}");
-    //     "42".to_string()
-    // }
+    fn is_invalid_id_part2(id: usize) -> bool {
+        let id_str = id.to_string();
+        let str_len = id_str.len();
+
+        for seq_length in 1..=str_len / 2 {
+            if !is_divisible_by(str_len, seq_length) {
+                continue;
+            }
+            let (seq, _) = id_str.split_at(seq_length);
+            let seq_repeated = seq.repeat(str_len / seq_length);
+            if seq_repeated == id_str {
+                return true;
+            }
+        }
+
+        false
+    }
+
+    fn part2(input: &str) -> String {
+        let id_ranges = parse_input(input);
+        let invalid_ids = find_invalid_ids(id_ranges, is_invalid_id_part2);
+        let result: usize = invalid_ids.iter().sum();
+        result.to_string()
+    }
 
     run_part(RunPartArgs {
         year: year.to_string(),
@@ -92,19 +111,19 @@ pub fn day02(year: &str, day: &str) {
         output: OutputOption::Test,
     });
 
-    // run_part(RunPartArgs {
-    //     year: year.to_string(),
-    //     input: format!("{day}-sample"),
-    //     part: AocPart::Two,
-    //     solve: part2,
-    //     output: OutputOption::Test,
-    // });
-    //
-    // run_part(RunPartArgs {
-    //     year: year.to_string(),
-    //     input: day.to_string(),
-    //     part: AocPart::Two,
-    //     solve: part2,
-    //     output: OutputOption::Copy,
-    // });
+    run_part(RunPartArgs {
+        year: year.to_string(),
+        input: format!("{day}-sample"),
+        part: AocPart::Two,
+        solve: part2,
+        output: OutputOption::Test,
+    });
+
+    run_part(RunPartArgs {
+        year: year.to_string(),
+        input: day.to_string(),
+        part: AocPart::Two,
+        solve: part2,
+        output: OutputOption::Test,
+    });
 }
