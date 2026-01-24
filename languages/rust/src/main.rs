@@ -1,15 +1,15 @@
 use std::collections::HashMap;
 use std::env;
 
-mod year_2025 {
-    pub mod day01;
-    pub mod day02;
-}
+mod aoc_lib;
+mod year_2025;
+
+use crate::aoc_lib::advent_of_code::{AocDay, run_part};
 
 fn main() {
-    let days: HashMap<&str, fn()> = HashMap::from([
-        ("2025/day01", year_2025::day01::day01 as fn()),
-        ("2025/day02", year_2025::day02::day02 as fn()),
+    let days: HashMap<&str, AocDay> = HashMap::from([
+        ("2025/day01", year_2025::day01::day01 as AocDay),
+        ("2025/day02", year_2025::day02::day02 as AocDay),
     ]);
 
     let mut args = env::args().skip(1);
@@ -27,7 +27,8 @@ fn main() {
     let key = format!("{}/{}", year, day);
 
     if let Some(func) = days.get(key.as_str()) {
-        func();
+        let parts = func(&year, &day);
+        run_part(&parts[0]);
     } else {
         eprintln!("Unknown year/day: {}", key);
         std::process::exit(1);
