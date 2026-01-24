@@ -1,11 +1,25 @@
+use std::fmt;
+
 pub type AocSolveFunction = fn(input: &str) -> AocOutput;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(dead_code)]
 pub enum AocPart {
     One = 1,
     Two = 2,
 }
 
+impl fmt::Display for AocPart {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let s = match self {
+            AocPart::One => "1",
+            AocPart::Two => "2",
+        };
+        write!(f, "{}", s)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
 #[allow(dead_code)]
 pub enum AocOutput {
     Str(String),
@@ -13,15 +27,16 @@ pub enum AocOutput {
     Float(f64),
 }
 
-impl AocOutput {
-    pub fn to_string(&self) -> String {
+impl fmt::Display for AocOutput {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            AocOutput::Str(s) => s.clone(),
-            AocOutput::Int(i) => i.to_string(),
-            AocOutput::Float(f) => f.to_string(),
+            AocOutput::Str(s) => write!(f, "{}", s),
+            AocOutput::Int(i) => write!(f, "{}", i),
+            AocOutput::Float(fl) => write!(f, "{}", fl),
         }
     }
 }
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(dead_code)]
 pub enum OutputOption {
@@ -42,8 +57,13 @@ pub struct PartSolver {
 pub type AocDay = fn(year: &str, day: &str) -> Vec<PartSolver>;
 
 pub fn run_part(solver: &PartSolver) {
-    let input = format!("{}/{} INPUT!", solver.year, solver.input);
+    let input = format!(
+        "{}/{} part {} INPUT!",
+        solver.year, solver.input, solver.part
+    );
     let result = (solver.solve)(&input);
 
-    println!("Got result! {}", result.to_string())
+    if solver.output == OutputOption::Print {
+        println!("Got result! {}", result)
+    }
 }
