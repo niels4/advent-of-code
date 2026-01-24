@@ -4,7 +4,7 @@ use std::env;
 mod aoc_lib;
 mod year_2025;
 
-use crate::aoc_lib::advent_of_code::{AocDay, run_part};
+use crate::aoc_lib::advent_of_code::AocDay;
 
 fn main() {
     let days: HashMap<&str, AocDay> = HashMap::from([
@@ -27,10 +27,7 @@ fn main() {
     let key = format!("{}/{}", year, day);
 
     if let Some(func) = days.get(key.as_str()) {
-        let parts = func(&year, &day);
-        for part in parts {
-            run_part(&part);
-        }
+        func(&year, &day);
     } else {
         eprintln!("Unknown year/day: {}", key);
         std::process::exit(1);

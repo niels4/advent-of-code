@@ -1,8 +1,8 @@
 use crate::aoc_lib::advent_of_code::AocPart;
-use crate::aoc_lib::advent_of_code::{OutputOption, PartSolver};
+use crate::aoc_lib::advent_of_code::{OutputOption, RunPartArgs, run_part};
 
-pub fn day02(year: &str, day: &str) -> Vec<PartSolver> {
-    println!("Hello from Year 2025, Day 01!");
+pub fn day02(year: &str, day: &str) {
+    println!("Hello from Year 2025, Day 02!");
 
     fn part1(input: &str) -> String {
         println!("Got input:");
@@ -10,11 +10,11 @@ pub fn day02(year: &str, day: &str) -> Vec<PartSolver> {
         format!("{}", 42)
     }
 
-    vec![PartSolver {
+    run_part(RunPartArgs {
         year: year.to_string(),
         input: format!("{day}-sample"),
         part: AocPart::One,
         solve: part1,
-        output: OutputOption::Print,
-    }]
+        output: OutputOption::Test,
+    });
 }

@@ -31,15 +31,7 @@ pub enum OutputOption {
     Test,
 }
 
-pub struct PartSolver {
-    pub year: String,
-    pub input: String,
-    pub part: AocPart,
-    pub solve: AocSolveFunction,
-    pub output: OutputOption,
-}
-
-pub type AocDay = fn(year: &str, day: &str) -> Vec<PartSolver>;
+pub type AocDay = fn(year: &str, day: &str);
 
 const DATA_DIR: &str = "../../data";
 const INPUT_DIR: &str = "input";
@@ -83,7 +75,15 @@ const RESET: &str = "\u{001B}[0m";
 const CHECKMARK: &str = "✓";
 const CROSS: &str = "✗";
 
-pub fn run_part(solver: &PartSolver) {
+pub struct RunPartArgs {
+    pub year: String,
+    pub input: String,
+    pub part: AocPart,
+    pub solve: AocSolveFunction,
+    pub output: OutputOption,
+}
+
+pub fn run_part(solver: RunPartArgs) {
     let input_content = read_input(&solver.year, &solver.input);
     let result0 = (solver.solve)(&input_content);
     let result = result0.trim();

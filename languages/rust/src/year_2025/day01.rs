@@ -1,10 +1,10 @@
-use crate::aoc_lib::advent_of_code::AocPart;
-use crate::aoc_lib::advent_of_code::{OutputOption, PartSolver};
+use crate::aoc_lib::advent_of_code::{AocPart, run_part};
+use crate::aoc_lib::advent_of_code::{OutputOption, RunPartArgs};
 
 const DIAL_SIZE: i64 = 100;
 const START_POSITION: i64 = 50;
 
-pub fn day01(year: &str, day: &str) -> Vec<PartSolver> {
+pub fn day01(year: &str, day: &str) {
     println!("\nSolving {year}/{day}...");
 
     fn parse_direction(direction_byte: u8) -> i64 {
@@ -55,20 +55,19 @@ pub fn day01(year: &str, day: &str) -> Vec<PartSolver> {
         format!("{result}")
     }
 
-    vec![
-        PartSolver {
-            year: year.to_string(),
-            input: format!("{day}-sample"),
-            part: AocPart::One,
-            solve: part1,
-            output: OutputOption::Test,
-        },
-        PartSolver {
-            year: year.to_string(),
-            input: day.to_string(),
-            part: AocPart::One,
-            solve: part1,
-            output: OutputOption::Test,
-        },
-    ]
+    run_part(RunPartArgs {
+        year: year.to_string(),
+        input: format!("{day}-sample"),
+        part: AocPart::One,
+        solve: part1,
+        output: OutputOption::Test,
+    });
+
+    run_part(RunPartArgs {
+        year: year.to_string(),
+        input: day.to_string(),
+        part: AocPart::One,
+        solve: part1,
+        output: OutputOption::Test,
+    });
 }
