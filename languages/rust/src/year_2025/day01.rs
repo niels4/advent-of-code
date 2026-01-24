@@ -40,18 +40,58 @@ pub fn day01(year: &str, day: &str) {
     {
         let mut position = START_POSITION;
         let mut zeros = 0;
+
         for turn in turns {
             position = (position + turn).rem_euclid(DIAL_SIZE);
             if position == 0 {
                 zeros += 1;
             }
         }
+
         zeros
     }
 
     fn part1(input: &str) -> String {
         let turns = parse_input(input);
         let result = do_turns(turns);
+        format!("{result}")
+    }
+
+    fn do_turns_part2<I>(turns: I) -> i64
+    where
+        I: Iterator<Item = i64>,
+    {
+        let mut position = START_POSITION;
+        let mut zeros = 0;
+
+        for turn in turns {
+            let prev_position = position;
+            position = (position + turn).rem_euclid(DIAL_SIZE);
+
+            if prev_position + turn <= 0 {
+                // turning left, we either landed on 0 or rolled past it
+                if prev_position != 0 {
+                    // if we weren't already on a 0, we'll see a 0 at least once more
+                    zeros += 1;
+                }
+
+                // determine how many full dial turns are left
+                zeros += (-turn - prev_position) / DIAL_SIZE
+            } else if prev_position + turn >= DIAL_SIZE {
+                // turning right, we either landed on 0 or rolled past it
+                zeros += 1;
+
+                // determine how many full dial turns are left
+                zeros += (turn - (DIAL_SIZE - prev_position)) / DIAL_SIZE
+            }
+        }
+
+        zeros
+    }
+
+    fn part2(input: &str) -> String {
+        let turns = parse_input(input);
+        let result = do_turns_part2(turns);
         format!("{result}")
     }
 
@@ -68,6 +108,22 @@ pub fn day01(year: &str, day: &str) {
         input: day.to_string(),
         part: AocPart::One,
         solve: part1,
+        output: OutputOption::Test,
+    });
+
+    run_part(RunPartArgs {
+        year: year.to_string(),
+        input: format!("{day}-sample"),
+        part: AocPart::Two,
+        solve: part2,
+        output: OutputOption::Test,
+    });
+
+    run_part(RunPartArgs {
+        year: year.to_string(),
+        input: day.to_string(),
+        part: AocPart::Two,
+        solve: part2,
         output: OutputOption::Test,
     });
 }
