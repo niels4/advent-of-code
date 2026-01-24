@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 use crate::aoc_lib::util::{copy_string, read_file_and_trim, write_file};
 
-pub type AocSolveFunction = fn(input: &str) -> AocOutput;
+pub type AocSolveFunction = fn(input: &str) -> String;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(dead_code)]
@@ -19,24 +19,6 @@ impl fmt::Display for AocPart {
             AocPart::Two => "2",
         };
         write!(f, "{}", s)
-    }
-}
-
-#[derive(Debug, Clone, PartialEq)]
-#[allow(dead_code)]
-pub enum AocOutput {
-    Str(String),
-    Int(i64),
-    Float(f64),
-}
-
-impl fmt::Display for AocOutput {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            AocOutput::Str(s) => write!(f, "{}", s),
-            AocOutput::Int(i) => write!(f, "{}", i),
-            AocOutput::Float(fl) => write!(f, "{}", fl),
-        }
     }
 }
 
@@ -103,11 +85,12 @@ const CROSS: &str = "✗";
 
 pub fn run_part(solver: &PartSolver) {
     let input_content = read_input(&solver.year, &solver.input);
-    let result = format!("{}", (solver.solve)(&input_content));
+    let result0 = (solver.solve)(&input_content);
+    let result = result0.trim();
 
     let run_title = format!("output for input '{}' part {}:", solver.input, solver.part);
 
-    println!("");
+    println!();
     match solver.output {
         OutputOption::Print => {
             println!("Printing {run_title}");
@@ -116,12 +99,12 @@ pub fn run_part(solver: &PartSolver) {
         OutputOption::Copy => {
             println!("Copying {run_title}");
             println!("{}", result);
-            copy_string(&result);
+            copy_string(result);
         }
         OutputOption::Write => {
             println!("Writing to file {run_title}");
             println!("{}", result);
-            write_output(&solver.year, &solver.input, solver.part, &result);
+            write_output(&solver.year, &solver.input, solver.part, result);
         }
         OutputOption::Test => {
             let expected = read_expected_output(&solver.year, &solver.input, solver.part);

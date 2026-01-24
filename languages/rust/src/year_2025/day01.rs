@@ -1,5 +1,5 @@
 use crate::aoc_lib::advent_of_code::AocPart;
-use crate::aoc_lib::advent_of_code::{AocOutput, OutputOption, PartSolver};
+use crate::aoc_lib::advent_of_code::{OutputOption, PartSolver};
 
 const DIAL_SIZE: i64 = 100;
 const START_POSITION: i64 = 50;
@@ -31,7 +31,7 @@ pub fn day01(year: &str, day: &str) -> Vec<PartSolver> {
     }
 
     fn parse_input(input: &str) -> impl Iterator<Item = i64> + '_ {
-        input.split("\n").map(|line| parse_dial_turn(line))
+        input.split("\n").map(parse_dial_turn)
     }
 
     fn do_turns<I>(turns: I) -> i64
@@ -49,10 +49,10 @@ pub fn day01(year: &str, day: &str) -> Vec<PartSolver> {
         zeros
     }
 
-    fn part1(input: &str) -> AocOutput {
+    fn part1(input: &str) -> String {
         let turns = parse_input(input);
         let result = do_turns(turns);
-        AocOutput::Int(result)
+        format!("{result}")
     }
 
     vec![
