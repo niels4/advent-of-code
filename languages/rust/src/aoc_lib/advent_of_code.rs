@@ -1,7 +1,7 @@
 use std::fmt::{self};
 use std::path::PathBuf;
 
-use crate::aoc_lib::util::{read_file_and_trim, write_file};
+use crate::aoc_lib::util::{copy_string, read_file_and_trim, write_file};
 
 pub type AocSolveFunction = fn(input: &str) -> AocOutput;
 
@@ -116,6 +116,7 @@ pub fn run_part(solver: &PartSolver) {
         OutputOption::Copy => {
             println!("Copying {run_title}");
             println!("{}", result);
+            copy_string(&result);
         }
         OutputOption::Write => {
             println!("Writing to file {run_title}");
