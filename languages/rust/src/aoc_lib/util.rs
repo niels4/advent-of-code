@@ -18,9 +18,9 @@ pub fn write_file(path: &Path, content: &str) {
 }
 
 pub fn copy_string(s: &str) {
-    let copy_bin = env::var(&COPY_BIN_VAR).unwrap_or_else(|_| DEFAULT_COPY_BIN.to_string());
+    let copy_bin = env::var(COPY_BIN_VAR).unwrap_or_else(|_| DEFAULT_COPY_BIN.to_string());
 
-    let mut child = Command::new(&copy_bin)
+    let mut child = Command::new(copy_bin)
         .stdin(Stdio::piped())
         .spawn()
         .expect("failed to spawn pbcopy");
