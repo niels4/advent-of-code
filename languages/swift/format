@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+set -eu
+
+swift-format format --recursive --in-place Sources
