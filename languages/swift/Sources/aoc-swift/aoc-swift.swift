@@ -1,3 +1,6 @@
+// initialize year namespaces here
+enum Year2025 {}
+
 @main
 struct AocSwift {
 
@@ -52,6 +55,7 @@ struct AocSwift {
   static func runSingleDay(year: String, day: String) {
     print("Running single day \(year)/\(day)")
     Year2025.day01()
+    Year2025.day02()
   }
 
   static func main() {
