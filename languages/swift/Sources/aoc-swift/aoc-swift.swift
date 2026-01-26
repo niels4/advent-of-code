@@ -9,7 +9,7 @@ struct AocSwift {
     "2025/day02": Year2025.day02,
   ]
 
-  static let INVALID_ARGS_MESSAGE = """
+  private static let INVALID_ARGS_MESSAGE = """
      INVALID ARGS:
        ./swift run aoc-swift <year> <day>      # run a specific day
        ./swift aoc-swift run all               # run all days for all years
@@ -19,13 +19,13 @@ struct AocSwift {
        swift aoc-swift run all               # run all days for all years
     """
 
-  struct AocArgs {
+  private struct AocArgs {
     let all: Bool
     let year: String
     let day: String
   }
 
-  static func validateArgs() -> AocArgs {
+  private static func validateArgs() -> AocArgs {
     var args = CommandLine.arguments.dropFirst()  // skip executable name
 
     guard let firstArg = args.popFirst() else {
@@ -51,13 +51,13 @@ struct AocSwift {
     )
   }
 
-  static func runAllDays() {
+  private static func runAllDays() {
     for (_, dayFunc) in days {
       dayFunc()
     }
   }
 
-  static func runSingleDay(year: String, day: String) {
+  private static func runSingleDay(year: String, day: String) {
     let key = "\(year)/\(day)"
     guard let dayFunc = days[key] else {
       let errMsg = """
