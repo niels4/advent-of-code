@@ -2,7 +2,7 @@ import Foundation
 
 struct Aoc {
 
-  typealias SolveFunction = (_ input: String) -> String
+  typealias SolveFunction = (_ input: String) -> Any
 
   enum AocPart: String, CustomStringConvertible {
     case one = "1"
@@ -73,7 +73,9 @@ struct Aoc {
     let inputContent = readInput(year: year, input: input)
     let runTitle = "output for input '\(input)' part \(part):"
 
-    let result = solve(inputContent).trimmingCharacters(in: .whitespacesAndNewlines)
+    let resultAny = solve(inputContent)
+
+    let result = String(describing: resultAny).trimmingCharacters(in: .whitespacesAndNewlines)
 
     print()
     switch output {
