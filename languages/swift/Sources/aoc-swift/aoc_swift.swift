@@ -1,15 +1,67 @@
 @main
 struct AocSwift {
 
-  static func main() {
-    let args = CommandLine.arguments.dropFirst()  // skip executable name
+  static let INVALID_ARGS_MESSAGE = """
+     INVALID ARGS:
+       ./swift run aoc-swift <year> <day>      # run a specific day
+       ./swift aoc-swift run all               # run all days for all years
 
-    guard args.count >= 1 else {
-      fatalError("Usage: swift run aoc-swift <year> <day>")
+     Examples:
+       swift aoc-swift run 2025 1            # run day 1 for the year 2025
+       swift aoc-swift run all               # run all days for all years
+    """
+
+  let hi = "hey"
+
+  struct AocArgs {
+    let all: Bool
+    let year: String
+    let day: String
+  }
+
+  static func validateArgs() -> AocArgs {
+    var args = CommandLine.arguments.dropFirst()  // skip executable name
+
+    guard let firstArg = args.popFirst() else {
+      fatalError(INVALID_ARGS_MESSAGE)
     }
 
-    let year = args.first!
-    print("Hello, \(year)!")
+    if firstArg == "all" {
+      return AocArgs(
+        all: true,
+        year: "",
+        day: ""
+      )
+    }
+
+    guard let secondArg = args.popFirst() else {
+      fatalError(INVALID_ARGS_MESSAGE)
+    }
+
+    return AocArgs(
+      all: false,
+      year: firstArg,
+      day: secondArg
+    )
+  }
+
+  static func runAllDays() {
+    print("Running all days")
+  }
+
+  static func runSingleDay(year: String, day: String) {
+    print("Running single day \(year)/\(day)")
+    Year2025.day01(year: year, day: day)
+  }
+
+  static func main() {
+    let aocArgs = validateArgs()
+
+    if aocArgs.all {
+      runAllDays()
+    } else {
+      runSingleDay(year: aocArgs.year, day: aocArgs.day)
+    }
   }
 
 }
