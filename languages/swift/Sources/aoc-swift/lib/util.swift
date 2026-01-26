@@ -16,4 +16,12 @@ enum util {
   static func readFileAndTrim(withPath url: URL) -> String {
     return readFile(withPath: url).trimmingCharacters(in: .whitespacesAndNewlines)
   }
+
+  static func writeFile(withPath url: URL, content: String) {
+    do {
+      try content.write(to: url, atomically: true, encoding: .utf8)
+    } catch {
+      fatalError("Failed to write file: \(error)")
+    }
+  }
 }

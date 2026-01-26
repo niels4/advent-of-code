@@ -50,6 +50,11 @@ struct Aoc {
     return util.readFileAndTrim(withPath: inputPath)
   }
 
+  private static func writeOutput(year: String, input: String, part: AocPart, result: String) {
+    let outputPath = Paths.createOutputPath(year: year, input: input, part: part)
+    util.writeFile(withPath: outputPath, content: result)
+  }
+
   private static func readExpectedOutput(year: String, input: String, part: AocPart) -> String {
     let outputPath = Paths.createOutputPath(year: year, input: input, part: part)
     return util.readFileAndTrim(withPath: outputPath)
@@ -81,6 +86,7 @@ struct Aoc {
     case .write:
       print("Writing \(runTitle)")
       print(result)
+      writeOutput(year: year, input: input, part: part, result: result)
     case .test:
       let expected = readExpectedOutput(year: year, input: input, part: part)
       if result == expected {
