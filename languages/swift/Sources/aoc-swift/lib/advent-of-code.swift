@@ -83,6 +83,7 @@ struct Aoc {
     case .copy:
       print("Copying \(runTitle)")
       print(result)
+      util.copyString(result)
     case .write:
       print("Writing \(runTitle)")
       print(result)
