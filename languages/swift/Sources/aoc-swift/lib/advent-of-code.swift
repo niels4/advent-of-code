@@ -1,4 +1,100 @@
-struct AocLib {
+import Foundation
+
+struct Aoc {
+
+  typealias SolveFunction = (_ input: String) -> String
+
+  enum AocPart: String, CustomStringConvertible {
+    case one = "1"
+    case two = "2"
+
+    var description: String { rawValue }
+  }
+
+  enum OutputOption: CaseIterable {
+    case print
+    case copy
+    case write
+    case test
+  }
+
+  enum Paths {
+    static let dataDir = URL(fileURLWithPath: "..")
+      .appendingPathComponent("..")
+      .appendingPathComponent("data")
+
+    static let inputDir = "input"
+    static let outputDir = "output"
+
+    static func createInputPath(year: String, input: String) -> URL {
+      dataDir
+        .appendingPathComponent(year)
+        .appendingPathComponent(inputDir)
+        .appendingPathComponent("\(input).input")
+    }
+
+    static func createOutputPath(
+      year: String,
+      input: String,
+      part: AocPart
+    ) -> URL {
+      dataDir
+        .appendingPathComponent(year)
+        .appendingPathComponent(outputDir)
+        .appendingPathComponent("\(input)_\(part).output")
+    }
+  }
+
+  private static func readInput(year: String, input: String) -> String {
+    let inputPath = Paths.createInputPath(year: year, input: input)
+    return util.readFileAndTrim(withPath: inputPath)
+  }
+
+  private static func readExpectedOutput(year: String, input: String, part: AocPart) -> String {
+    let outputPath = Paths.createOutputPath(year: year, input: input, part: part)
+    return util.readFileAndTrim(withPath: outputPath)
+  }
+
+  private static let red = "\u{001B}[31m"
+  private static let green = "\u{001B}[32m"
+  private static let bold = "\u{001B}[1m"
+  private static let reset = "\u{001B}[0m"
+  private static let checkmark = "✓"
+  private static let cross = "✗"
+
+  static func runPart(
+    year: String, input: String, part: AocPart, solve: SolveFunction, output: OutputOption
+  ) {
+    let inputContent = readInput(year: year, input: input)
+    let runTitle = "output for input '\(input)' part \(part):"
+
+    let result = solve(inputContent).trimmingCharacters(in: .whitespacesAndNewlines)
+
+    print()
+    switch output {
+    case .print:
+      print("Printing \(runTitle)")
+      print(result)
+    case .copy:
+      print("Copying \(runTitle)")
+      print(result)
+    case .write:
+      print("Writing \(runTitle)")
+      print(result)
+    case .test:
+      let expected = readExpectedOutput(year: year, input: input, part: part)
+      if result == expected {
+        print("\(green)\(bold)\(checkmark) Expected result matches \(runTitle)\(reset)")
+        print(result)
+      } else {
+        print("\(red)\(bold)\(cross) Expected result does NOT match \(runTitle)\(reset)")
+        print("Expected:")
+        print(expected)
+        print("Got:")
+        print(result)
+      }
+    }
+  }
 
   static let STRUCT_PREFIX = "Year"
 
