@@ -5,6 +5,9 @@ const DIAL_SIZE: i64 = 100;
 const START_POSITION: i64 = 50;
 
 pub fn day01(year: &str, day: &str) {
+    let func_name = stringify!(day01);
+    let module = module_path!();
+    println!("Module: {}, Function: {}", module, func_name);
     println!("\nSolving {year}/{day}...");
 
     fn parse_direction(direction_byte: u8) -> i64 {

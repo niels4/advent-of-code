@@ -6,11 +6,15 @@ import (
 	"aoc-go/src/lib/parse"
 	"fmt"
 	"log"
+	"runtime"
 	"strings"
 )
 
-var Day01 aoc.AocDay = func(year string, day string) {
-	fmt.Printf("Solving %s/%s...\n", year, day)
+func Day01(year string, day string) {
+	pc, _, _, _ := runtime.Caller(0)
+	fn := runtime.FuncForPC(pc)
+	fullName := fn.Name()
+	fmt.Println("fullName:", fullName)
 
 	const (
 		DIAL_SIZE      = 100
@@ -62,8 +66,6 @@ var Day01 aoc.AocDay = func(year string, day string) {
 
 		return zeros
 	}
-
-	fmt.Printf("Solving %s/%s...\n", year, day)
 
 	var part1 aoc.SolveFunction = func(input string) any {
 		turns := parseInput(input)
