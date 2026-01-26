@@ -51,7 +51,7 @@ struct AocSwift {
 
   static func runSingleDay(year: String, day: String) {
     print("Running single day \(year)/\(day)")
-    Year2025.day01(year: year, day: day)
+    Year2025.day01()
   }
 
   static func main() {
