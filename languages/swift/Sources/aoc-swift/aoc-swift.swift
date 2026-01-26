@@ -1,8 +1,13 @@
-// initialize year namespaces here
+// declare year namespaces here
 enum Year2025 {}
 
 @main
 struct AocSwift {
+
+  private static let days: [String: @Sendable () -> Void] = [
+    "2025/day01": Year2025.day01,
+    "2025/day02": Year2025.day02,
+  ]
 
   static let INVALID_ARGS_MESSAGE = """
      INVALID ARGS:
@@ -13,8 +18,6 @@ struct AocSwift {
        swift aoc-swift run 2025 1            # run day 1 for the year 2025
        swift aoc-swift run all               # run all days for all years
     """
-
-  let hi = "hey"
 
   struct AocArgs {
     let all: Bool
@@ -49,13 +52,21 @@ struct AocSwift {
   }
 
   static func runAllDays() {
-    print("Running all days")
+    for (_, dayFunc) in days {
+      dayFunc()
+    }
   }
 
   static func runSingleDay(year: String, day: String) {
-    print("Running single day \(year)/\(day)")
-    Year2025.day01()
-    Year2025.day02()
+    let key = "\(year)/\(day)"
+    guard let dayFunc = days[key] else {
+      let errMsg = """
+        FATAL ERROR: Day entry does not exist for key: '\(key)'
+        Did you remember to add it to the days map in aoc-swift.swift?
+        """
+      fatalError(errMsg)
+    }
+    dayFunc()
   }
 
   static func main() {
