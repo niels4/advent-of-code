@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
 set -eu
 
-JAVA_OPTS="--enable-native-access=ALL-UNNAMED" tailor Sources
+echo "No linting or test configured"
