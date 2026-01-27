@@ -1,5 +1,18 @@
 extension Year2025 {
   static func day01() {
+
+    enum Direction: Int, CaseIterable {
+      case L = -1  // swiftlint:disable:this identifier_name
+      case R = 1  // swiftlint:disable:this identifier_name
+
+      static func fromString(_ str: String) -> Direction {
+        guard let direction = Self.allCases.first(where: { String(describing: $0) == str }) else {
+          fatalError("Could not parse direction from string '\(str)'")
+        }
+        return direction
+      }
+    }
+
     let (day, year) = Aoc.getDayAndYear(funcName: #function, structName: "\(Self.self)")
     print("Solving \(year)/\(day)...")
 
