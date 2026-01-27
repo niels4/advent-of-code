@@ -47,17 +47,17 @@ struct Aoc {
 
   private static func readInput(year: String, input: String) -> String {
     let inputPath = Paths.createInputPath(year: year, input: input)
-    return util.readFileAndTrim(withPath: inputPath)
+    return Util.readFileAndTrim(withPath: inputPath)
   }
 
   private static func writeOutput(year: String, input: String, part: AocPart, result: String) {
     let outputPath = Paths.createOutputPath(year: year, input: input, part: part)
-    util.writeFile(withPath: outputPath, content: result)
+    Util.writeFile(withPath: outputPath, content: result)
   }
 
   private static func readExpectedOutput(year: String, input: String, part: AocPart) -> String {
     let outputPath = Paths.createOutputPath(year: year, input: input, part: part)
-    return util.readFileAndTrim(withPath: outputPath)
+    return Util.readFileAndTrim(withPath: outputPath)
   }
 
   private static let red = "\u{001B}[31m"
@@ -85,7 +85,7 @@ struct Aoc {
     case .copy:
       print("Copying \(runTitle)")
       print(result)
-      util.copyString(result)
+      Util.copyString(result)
     case .write:
       print("Writing \(runTitle)")
       print(result)
@@ -105,12 +105,12 @@ struct Aoc {
     }
   }
 
-  static let STRUCT_PREFIX = "Year"
+  static let structPrefix = "Year"
 
   static func getDayAndYear(funcName: String, structName: String) -> (String, String) {
     let funcParts = funcName.split(separator: "(")
     let day = String(funcParts.first!)
-    let startIndex = structName.index(structName.startIndex, offsetBy: STRUCT_PREFIX.count)
+    let startIndex = structName.index(structName.startIndex, offsetBy: structPrefix.count)
     let year = String(structName[startIndex...])
     return (day, year)
   }

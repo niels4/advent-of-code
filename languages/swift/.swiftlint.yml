@@ -1,0 +1,8 @@
+included:
+  - Sources
+
+# disable things that swift-format handles automatically
+disabled_rules:
+  - trailing_comma
+  - line_length
+  - vertical_whitespace

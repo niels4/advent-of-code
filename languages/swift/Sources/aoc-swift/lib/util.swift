@@ -1,8 +1,8 @@
 import Foundation
 
-enum util {
-  private static let COPY_BIN_VAR = "AOC_COPY_BIN"
-  private static let DEFAULT_COPY_BIN = "pbcopy"
+enum Util {
+  private static let copyBinVar = "AOC_COPY_BIN"
+  private static let defaultCopyVar = "pbcopy"
 
   static func readFile(withPath url: URL) -> String {
     let content: String
@@ -29,7 +29,7 @@ enum util {
   }
 
   static func copyString(_ str: String) {
-    let copyBin = ProcessInfo.processInfo.environment[COPY_BIN_VAR] ?? DEFAULT_COPY_BIN
+    let copyBin = ProcessInfo.processInfo.environment[copyBinVar] ?? defaultCopyVar
 
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
