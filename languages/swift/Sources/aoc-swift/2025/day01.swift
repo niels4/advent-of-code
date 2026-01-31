@@ -35,7 +35,7 @@ extension Year2025 {
       var zeroCount = 0
 
       turns.forEach({ turn in
-        currentPosition = (currentPosition + turn) % dialSize
+        currentPosition = MathUtil.modulo(num: currentPosition + turn, div: dialSize)
         if currentPosition == 0 {
           zeroCount += 1
         }
@@ -49,8 +49,46 @@ extension Year2025 {
       return doTurns(turns: turns)
     }
 
+    func doTurnsPart2(turns: [Int]) -> Int {
+      var currentPosition = startPosition
+      var zeroCount = 0
+
+      turns.forEach({ turn in
+        if currentPosition + turn <= 0 {
+          // we turned left and either landed on 0 or rolled past it
+
+          if currentPosition != 0 {
+            // if we weren't already on 0, then we'll have seen 0 at least once more
+            zeroCount += 1
+          }
+
+          // determine how many full dial turns are left
+          zeroCount += (-turn - currentPosition) / dialSize
+        } else if currentPosition + turn >= dialSize {
+          // we turned right and either landed on 0 or rolled past it
+          zeroCount += 1
+
+          // determine how many full dial turns are left
+          zeroCount += (turn - (dialSize - currentPosition)) / dialSize
+        }
+
+        currentPosition = MathUtil.modulo(num: currentPosition + turn, div: dialSize)
+      })
+
+      return zeroCount
+    }
+
+    func part2(input: String) -> Int {
+      let turns = parseInput(input: input)
+      return doTurnsPart2(turns: turns)
+    }
+
     Aoc.runPart(year: year, input: "\(day)-sample", part: .one, solve: part1, output: .test)
 
     Aoc.runPart(year: year, input: day, part: .one, solve: part1, output: .test)
+
+    Aoc.runPart(year: year, input: "\(day)-sample", part: .two, solve: part2, output: .test)
+
+    Aoc.runPart(year: year, input: day, part: .two, solve: part2, output: .test)
   }
 }
