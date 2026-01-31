@@ -34,12 +34,12 @@ extension Year2025 {
       var currentPosition = startPosition
       var zeroCount = 0
 
-      turns.forEach({ turn in
+      for turn in turns {
         currentPosition = MathUtil.modulo(num: currentPosition + turn, div: dialSize)
         if currentPosition == 0 {
           zeroCount += 1
         }
-      })
+      }
 
       return zeroCount
     }
@@ -53,7 +53,7 @@ extension Year2025 {
       var currentPosition = startPosition
       var zeroCount = 0
 
-      turns.forEach({ turn in
+      for turn in turns {
         if currentPosition + turn <= 0 {
           // we turned left and either landed on 0 or rolled past it
 
@@ -73,7 +73,7 @@ extension Year2025 {
         }
 
         currentPosition = MathUtil.modulo(num: currentPosition + turn, div: dialSize)
-      })
+      }
 
       return zeroCount
     }
