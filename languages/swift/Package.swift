@@ -4,10 +4,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "aoc-swift",
-    targets: [
-        .executableTarget(
-            name: "aoc-swift"
-        )
-    ]
+  name: "aoc-swift",
+  platforms: [
+    .macOS(.v15)
+  ],
+  targets: [
+    .executableTarget(
+      name: "aoc-swift"
+    )
+  ]
 )
