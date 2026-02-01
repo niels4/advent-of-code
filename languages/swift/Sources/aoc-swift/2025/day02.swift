@@ -21,9 +21,11 @@ extension Year2025 {
       return input.split(separator: ",").map(Range.fromString)
     }
 
-    func isInvalidId(id: Int) -> Bool {
+    typealias InvalidIdTest = (Int) -> Bool
+
+    func isInvalidIdPart1(id: Int) -> Bool {
       let idStr = String(id)
-      guard idStr.count % 2 == 0 else {
+      guard MathUtil.isEven(idStr.count) else {
         return false
       }
       let midOffset = idStr.count / 2
@@ -34,10 +36,10 @@ extension Year2025 {
       return first == second
     }
 
-    func findInvalidIds(ranges: [Range]) -> [Int] {
+    func findInvalidIds(ranges: [Range], isInvalidId: InvalidIdTest) -> [Int] {
       var invalidIds: [Int] = []
       for range in ranges {
-        for id in range.start...range.end where isInvalidId(id: id) {
+        for id in range.start...range.end where isInvalidId(id) {
           invalidIds.append(id)
         }
       }
@@ -46,22 +48,45 @@ extension Year2025 {
 
     func part1(input: String) -> Int {
       let ranges = parseInput(input: input)
-      let invalidIds = findInvalidIds(ranges: ranges)
+      let invalidIds = findInvalidIds(ranges: ranges, isInvalidId: isInvalidIdPart1)
       return invalidIds.reduce(0, +)
     }
 
-    // func part2(input: String) -> Int {
-    //   print("Got input:")
-    //   print(input)
-    //   return 44
-    // }
+    func isInvalidIdPart2(id: Int) -> Bool {
+      let idStr = String(id)
+      let idLength = idStr.count
+      guard idLength >= 2 else {
+        return false
+      }
+
+      for seqLength in 1...idLength / 2 {
+        guard MathUtil.isDivisibleBy(num: idLength, div: seqLength) else {
+          continue
+        }
+        let seqIndex = idStr.index(idStr.startIndex, offsetBy: seqLength)
+        let seq = String(idStr[..<seqIndex])
+        let repeatCount = idLength / seqLength
+        let seqRepeated = String(repeating: seq, count: repeatCount)
+        if seqRepeated == idStr {
+          return true
+        }
+      }
+
+      return false
+    }
+
+    func part2(input: String) -> Int {
+      let ranges = parseInput(input: input)
+      let invalidIds = findInvalidIds(ranges: ranges, isInvalidId: isInvalidIdPart2)
+      return invalidIds.reduce(0, +)
+    }
 
     Aoc.runPart(year: year, input: "\(day)-sample", part: .one, solve: part1, output: .test)
 
     Aoc.runPart(year: year, input: day, part: .one, solve: part1, output: .test)
 
-    // Aoc.runPart(year: year, input: "\(day)-sample", part: .two, solve: part2, output: .test)
+    Aoc.runPart(year: year, input: "\(day)-sample", part: .two, solve: part2, output: .test)
 
-    // Aoc.runPart(year: year, input: day, part: .two, solve: part2, output: .copy)
+    Aoc.runPart(year: year, input: day, part: .two, solve: part2, output: .test)
   }
 }
