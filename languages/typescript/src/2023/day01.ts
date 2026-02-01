@@ -26,6 +26,7 @@ const part1: AocSolveFunction = (input) => {
   })
   return sum(numbers)
 }
+
 const wordMap: Record<string, string> = {
   one: "1",
   two: "2",
