@@ -1,11 +1,14 @@
 included:
   - Sources
 
-# disable things that swift-format handles automatically
 disabled_rules:
+  # Disable things that swift-format handles automatically
   - trailing_comma
   - line_length
   - vertical_whitespace
+  - opening_brace
+
+  # Disable style rules i want to ignore
+  - force_try
   - function_body_length
   - identifier_name
-  - force_try
