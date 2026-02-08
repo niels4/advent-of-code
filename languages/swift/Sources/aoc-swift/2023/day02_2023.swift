@@ -31,27 +31,39 @@ extension Year2023 {
       }
     }
 
-    // parse each color value from the grab string representation
     return grab
   }
 
   private static func parseGame(_ line: Substring) -> Game {
-    let split = line.split(separator: ";")
-    return split.map(parseGrab)
+    line.split(separator: ";").map(parseGrab)
   }
 
   private static func parseInput(_ input: String) -> [Game] {
-    let split = input.split(separator: "\n")
-    return split.map(parseGame)
+    input.split(separator: "\n").map(parseGame)
+  }
+
+  private static let maxGrab = Grab(red: 12, green: 13, blue: 14)
+
+  private static func isGrabPossible(_ grab: Grab) -> Bool {
+    grab.red <= maxGrab.red
+      && grab.green <= maxGrab.green
+      && grab.blue <= maxGrab.blue
+  }
+
+  private static func isGamePossible(_ game: Game) -> Bool {
+    game.allSatisfy(isGrabPossible)
+  }
+
+  private static func findPossibleGameIds(games: [Game]) -> [Int] {
+    games.enumerated().compactMap { index, game in
+      isGamePossible(game) ? index + 1 : nil
+    }
   }
 
   private static func part1(input: String) -> Int {
     let games = parseInput(input)
-    print("Parsed all games:")
-    for game in games {
-      print(game)
-    }
-    return 42
+    let possibleGameIds = findPossibleGameIds(games: games)
+    return possibleGameIds.reduce(0, +)
   }
 
   // private static func part2(input: String) -> Int {
@@ -68,7 +80,7 @@ extension Year2023 {
 
     Aoc.runPart(year: year, input: "\(day)-sample", part: .one, solve: part1, output: .test)
 
-    // Aoc.runPart(year: year, input: day, part: .one, solve: part1, output: .copy)
+    Aoc.runPart(year: year, input: day, part: .one, solve: part1, output: .test)
 
     // Aoc.runPart(year: year, input: "\(day)-sample", part: .two, solve: part2, output: .test)
 
