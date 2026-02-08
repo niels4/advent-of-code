@@ -6,10 +6,12 @@ enum Year2025 {}
 struct AocSwift {
 
   private static let days: [String: @Sendable () -> Void] = [
-    "2025/day01": Year2025.day01,
-    "2025/day02": Year2025.day02,
     "2023/day01": Year2023.day01,
     "2023/day02": Year2023.day02,
+    "2023/day03": Year2023.day03,
+
+    "2025/day01": Year2025.day01,
+    "2025/day02": Year2025.day02,
   ]
 
   private static let invalidArgsMessage = """
