@@ -66,11 +66,30 @@ extension Year2023 {
     return possibleGameIds.reduce(0, +)
   }
 
-  // private static func part2(input: String) -> Int {
-  //   print("Got input:")
-  //   print(input)
-  //   return 44
-  // }
+  private static func findMinColors(game: Game) -> Grab {
+    var minColors = Grab()
+    for grab in game {
+      minColors.red = max(minColors.red, grab.red)
+      minColors.green = max(minColors.green, grab.green)
+      minColors.blue = max(minColors.blue, grab.blue)
+    }
+    return minColors
+  }
+
+  private static func calculateGrabPower(grab: Grab) -> Int {
+    grab.red * grab.green * grab.blue
+  }
+
+  private static func calculateGamePower(_ game: Game) -> Int {
+    let minColors = findMinColors(game: game)
+    return calculateGrabPower(grab: minColors)
+  }
+
+  private static func part2(input: String) -> Int {
+    let games = parseInput(input)
+    let gamePowers = games.map(calculateGamePower)
+    return gamePowers.reduce(0, +)
+  }
 
   static func day02() {
     let (day, year) = Aoc.getDayAndYear(
@@ -82,8 +101,8 @@ extension Year2023 {
 
     Aoc.runPart(year: year, input: day, part: .one, solve: part1, output: .test)
 
-    // Aoc.runPart(year: year, input: "\(day)-sample", part: .two, solve: part2, output: .test)
+    Aoc.runPart(year: year, input: "\(day)-sample", part: .two, solve: part2, output: .test)
 
-    // Aoc.runPart(year: year, input: day, part: .two, solve: part2, output: .copy)
+    Aoc.runPart(year: year, input: day, part: .two, solve: part2, output: .test)
   }
 }
