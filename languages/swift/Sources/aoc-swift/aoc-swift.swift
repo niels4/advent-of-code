@@ -12,6 +12,7 @@ struct AocSwift {
 
     "2025/day01": Year2025.day01,
     "2025/day02": Year2025.day02,
+    "2025/day03": Year2025.day03,
   ]
 
   private static let invalidArgsMessage = """
