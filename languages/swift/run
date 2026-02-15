@@ -1,6 +1,13 @@
 #!/usr/bin/env sh
 set -eu
 
+
+# Swift is a pain to setup, so we'll make this one optional
+if ! command -v swift >/dev/null 2>&1; then
+    echo "Swift not found, skipping language."
+    exit 0
+fi
+
 DEFAULT_YEAR=2025
 
 print_help() {

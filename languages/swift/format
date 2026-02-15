@@ -1,4 +1,10 @@
 #!/usr/bin/env sh
 set -eu
 
+# Swift is a pain to setup, so we'll make this one optional
+if ! command -v swift-format >/dev/null 2>&1; then
+    echo "swift-format not found, skipping formatting."
+    exit 0
+fi
+
 swift-format format --recursive --in-place Sources

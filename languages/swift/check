@@ -2,10 +2,9 @@
 set -eu
 
 # swiftlint can take a particularly long time to install, so we'll make this check optional
-
-if command -v swiftlint >/dev/null 2>&1; then
-    swiftlint
-else
+if ! command -v swiftlint >/dev/null 2>&1; then
     echo "SwiftLint not found, skipping linting."
+    exit 0
 fi
 
+swiftlint
