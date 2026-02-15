@@ -8,9 +8,7 @@ local sum, map = iterator.sum, iterator.map
 local split = su.split
 local is_odd, is_divisible_by = mu.is_odd, mu.is_divisible_by
 
-local info = debug.getinfo(1, "S")
-local file_path = info.source:sub(2) -- remove '@' at start
-local day, year = aoc.get_day_and_year(file_path)
+local day, year = aoc.get_day_and_year(debug.getinfo(1, "S"))
 
 print("Solving " .. year .. "/" .. day .. "...\n")
 

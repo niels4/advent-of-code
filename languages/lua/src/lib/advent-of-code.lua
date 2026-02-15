@@ -130,8 +130,13 @@ local function dirname(path)
 	return path:match("(.+)[/\\][^/\\]+$")
 end
 
----@param source_file_path string
-local function get_day_and_year(source_file_path)
+---@param file_debug_info debuglib.DebugInfo?
+---@return string, string
+local function get_day_and_year(file_debug_info)
+	if not file_debug_info then
+		return "0", "0"
+	end
+	local source_file_path = file_debug_info.source:sub(2) -- remove '@' at start
 	local fileName = basename(source_file_path)
 	local day = fileName:sub(1, #fileName - #source_extension)
 	local year = basename(dirname(source_file_path))

@@ -5,9 +5,7 @@ local iterator = require("lib.iterator")
 local split, char_at = su.split, su.char_at
 local map = iterator.map
 
-local info = debug.getinfo(1, "S")
-local file_path = info.source:sub(2) -- remove '@' at start
-local day, year = aoc.get_day_and_year(file_path)
+local day, year = aoc.get_day_and_year(debug.getinfo(1, "S"))
 
 print("Solving " .. year .. "/" .. day .. "...\n")
 ---@class ColumnSummary

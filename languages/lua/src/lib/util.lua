@@ -12,7 +12,10 @@ local M = {}
 ---@param seen? table Tracks already visited tables to detect cycles
 ---@return string
 local function dump(value, opts, depth, seen)
-	opts = opts or {}
+	if not opts then
+		opts = {}
+	end
+
 	seen = seen or {}
 	if depth == nil then
 		depth = 0
