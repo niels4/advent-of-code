@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+set -eu
 
 if [ ! -d "node_modules" ]; then
   echo "node_modules not found, running npm install..."

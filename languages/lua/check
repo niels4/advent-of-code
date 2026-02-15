@@ -1,3 +1,4 @@
 #!/usr/bin/env sh
+set -eu
 
 emmylua_check src --warnings-as-errors
