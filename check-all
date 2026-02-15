@@ -11,8 +11,8 @@ for dir in "languages"/*; do
     echo ""
     echo "Running checks for ${name}"
 
-    pushd $dir
+    cd "$dir"
     $COMMAND
-    popd
+    cd ../..
     echo ""
 done
