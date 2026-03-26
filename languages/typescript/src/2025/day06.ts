@@ -59,11 +59,46 @@ const part1: AocSolveFunction = (input: string) => {
   return sum(solutions)
 }
 
-// const part2: AocSolveFunction = (input: string) => {
-//   console.log("input:")
-//   console.log(input)
-//   return 44
-// }
+const parseInput2 = (input: string): WorkSheet => {
+  const lines = input.split("\n")
+  const columns: WorkSheetColumn[] = []
+  const operations = parseOperationRow(lines.at(-1)!)
+  for (const operation of operations) {
+    columns.push({ operation, numbers: [] })
+  }
+
+  const transposedLines: string[][] = []
+
+  lines.forEach((line, rowIndex) => {
+    if (rowIndex === lines.length - 1) {
+      return
+    }
+    ;[...line].forEach((char, charIndex) => {
+      if (!transposedLines[charIndex]) {
+        transposedLines[charIndex] = []
+      }
+      transposedLines[charIndex][rowIndex] = char
+    })
+  })
+
+  let currentCol = 0
+  for (const line of transposedLines) {
+    const num = Number.parseInt(line.join(""), 10)
+    if (Number.isNaN(num)) {
+      currentCol++
+      continue
+    }
+    columns[currentCol].numbers.push(num)
+  }
+
+  return columns
+}
+
+const part2: AocSolveFunction = (input: string) => {
+  const workSheet = parseInput2(input)
+  const solutions = workSheet.map(solveColumn)
+  return sum(solutions)
+}
 
 await runPart({
   year,
@@ -81,18 +116,18 @@ await runPart({
   output: "test",
 })
 
-// await runPart({
-//   year,
-//   input: `${day}-sample`,
-//   part: 2,
-//   solve: part2,
-//   output: "test",
-// })
+await runPart({
+  year,
+  input: `${day}-sample`,
+  part: 2,
+  solve: part2,
+  output: "test",
+})
 
-// await runPart({
-//   year,
-//   input: day,
-//   part: 2,
-//   solve: part2,
-//   output: "copy",
-// })
+await runPart({
+  year,
+  input: day,
+  part: 2,
+  solve: part2,
+  output: "test",
+})
