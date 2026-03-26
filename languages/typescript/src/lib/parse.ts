@@ -8,3 +8,14 @@ export const parseInteger = (str: string): Integer => {
   }
   return Number(str)
 }
+
+const integerRowMatch = /\d+/g
+
+export const parseIntegerRow = (str: string): Integer[] => {
+  const row: Integer[] = []
+  const matches = str.matchAll(integerRowMatch)
+  for (const match of matches) {
+    row.push(Number.parseInt(match[0], 10))
+  }
+  return row
+}
