@@ -5,3 +5,18 @@ export const sum = (iterable: Iterable<number>): number => {
   }
   return total
 }
+
+export function* lineIterator(str: string) {
+  let currentPos = 0
+  while (true) {
+    const nextNewline = str.indexOf("\n", currentPos)
+
+    if (nextNewline === -1) {
+      if (currentPos < str.length) yield str.slice(currentPos)
+      break
+    }
+
+    yield str.slice(currentPos, nextNewline)
+    currentPos = nextNewline + 1
+  }
+}
