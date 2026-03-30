@@ -41,6 +41,20 @@ export const shuffle = (data: unknown[], stride = 1): void => {
   }
 }
 
+const _sort2 = <T>(
+  data: T[],
+  stride: number,
+  strideIndex: number,
+  compare: (l: T, r: T) => boolean,
+  startIndex: number,
+): void => {
+  const val1 = data[startIndex * stride + strideIndex]
+  const val2 = data[(startIndex + 1) * stride + strideIndex]
+  if (!compare(val1, val2)) {
+    swap(data, stride, startIndex, startIndex + 1)
+  }
+}
+
 /**
  * Sort a strided-array in place. Preservering the properties that belong to each stride
  */
@@ -53,6 +67,9 @@ export const quickSort = <T>(
   hi = Math.floor(data.length / stride) - 1,
 ): void => {
   if (hi <= lo) {
+    return
+  } else if (hi - lo === 1) {
+    _sort2(data, stride, strideIndex, compare, lo)
     return
   }
 
