@@ -3,21 +3,30 @@
  * and its all I will need for these advent of code problems
  */
 
-const bubbleUp = (data: number[], index: number) => {
+type BubbleUpCompare = (l: number, r: number) => boolean
+
+const bubbleUpMinCompare: BubbleUpCompare = (l, r) => l < r
+const bubbleUpMaxCompare: BubbleUpCompare = (l, r) => l > r
+
+const bubbleUp = (data: number[], index: number, compare: BubbleUpCompare) => {
   if (index === 0) {
     return
   }
   const curValue = data[index]
   const parentIndex = (index - 1) >> 1
   const parentValue = data[parentIndex]
-  if (curValue < parentValue) {
+  if (compare(curValue, parentValue)) {
     data[parentIndex] = curValue
     data[index] = parentValue
-    bubbleUp(data, parentIndex)
+    bubbleUp(data, parentIndex, compare)
   }
 }
 
-const pushDown = (data: number[], index: number) => {
+type PushDownCompare = (l: number, r?: number) => boolean
+const pushDownMinCompare: PushDownCompare = (l, r = Infinity) => l <= r
+const pushDownMaxCompare: PushDownCompare = (l, r = -Infinity) => l >= r
+
+const pushDown = (data: number[], index: number, compare: PushDownCompare) => {
   if (index >= data.length - 1) {
     return
   }
@@ -26,37 +35,40 @@ const pushDown = (data: number[], index: number) => {
   const rightIndex = leftIndex + 1
   const leftVal = data[leftIndex]
   const rightVal = data[rightIndex]
-  if (parentVal <= (leftVal ?? Infinity) && parentVal <= (rightVal ?? Infinity)) {
+  if (compare(parentVal, leftVal) && compare(parentVal, rightVal)) {
     return
   }
-  if (leftVal <= (rightVal ?? Infinity)) {
+  if (compare(leftVal, rightVal)) {
     data[index] = leftVal
     data[leftIndex] = parentVal
-    pushDown(data, leftIndex)
+    pushDown(data, leftIndex, compare)
   } else {
     data[index] = rightVal
     data[rightIndex] = parentVal
-    pushDown(data, rightIndex)
+    pushDown(data, rightIndex, compare)
   }
 }
 
-export const heapify = (data: number[]): void => {
+export const heapify = (data: number[], maxHeap = false): void => {
+  const compare = maxHeap ? pushDownMaxCompare : pushDownMinCompare
   const lastParentIndex = (data.length >> 1) - 1
   for (let i = lastParentIndex; i >= 0; i--) {
-    pushDown(data, i)
+    pushDown(data, i, compare)
   }
 }
 
-export const push = (data: number[], value: number): void => {
+export const push = (data: number[], value: number, maxHeap = false): void => {
+  const compare = maxHeap ? bubbleUpMaxCompare : bubbleUpMinCompare
   data.push(value)
-  bubbleUp(data, data.length - 1)
+  bubbleUp(data, data.length - 1, compare)
 }
 
-export const pop = (data: number[]): number | undefined => {
+export const pop = (data: number[], maxHeap = false): number | undefined => {
+  const compare = maxHeap ? pushDownMaxCompare : pushDownMinCompare
   const result = data[0]
   if (data.length > 1) {
     data[0] = data.pop()!
-    pushDown(data, 0)
+    pushDown(data, 0, compare)
   } else {
     data.length = 0
   }
