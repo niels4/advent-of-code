@@ -8,3 +8,9 @@ export const modulo = (num: number, divisor: number): number => {
   const result = num % divisor
   return result < 0 ? divisor + result : result
 }
+
+/**
+ * Returns a random integer in the range [min, max].
+ */
+export const randomInt = (min: number, max: number): number =>
+  Math.floor(Math.random() * (max - min + 1)) + min
