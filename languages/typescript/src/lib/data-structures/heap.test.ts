@@ -81,4 +81,21 @@ describe("heap", () => {
       assert.strictEqual(Heap.pop(data), 9)
     })
   })
+
+  describe("heapify", () => {
+    const data = [5, 3, 5, -9, 72, 3, 9]
+    before(() => {
+      Heap.heapify(data)
+    })
+
+    it("should pop the values in the correct order", () => {
+      assert.strictEqual(Heap.pop(data), -9)
+      assert.strictEqual(Heap.pop(data), 3)
+      assert.strictEqual(Heap.pop(data), 3)
+      assert.strictEqual(Heap.pop(data), 5)
+      assert.strictEqual(Heap.pop(data), 5)
+      assert.strictEqual(Heap.pop(data), 9)
+      assert.strictEqual(Heap.pop(data), 72)
+    })
+  })
 })

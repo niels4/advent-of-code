@@ -40,6 +40,13 @@ const pushDown = (data: number[], index: number) => {
   }
 }
 
+export const heapify = (data: number[]): void => {
+  const lastParentIndex = (data.length >> 1) - 1
+  for (let i = lastParentIndex; i >= 0; i--) {
+    pushDown(data, i)
+  }
+}
+
 export const push = (data: number[], value: number): void => {
   data.push(value)
   bubbleUp(data, data.length - 1)
