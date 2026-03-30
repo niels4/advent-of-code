@@ -1,6 +1,6 @@
 import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
 import { sum } from "#src/lib/iterator.ts"
-import { parseIntegerRow } from "#src/lib/parse.ts"
+import { parseAllInts } from "#src/lib/parse.ts"
 
 const { day, year } = getDayAndYear(import.meta.filename)
 
@@ -45,7 +45,7 @@ const parseInput = (input: string): WorkSheet => {
     if (rowIndex === lines.length - 1) {
       return
     }
-    const row = parseIntegerRow(line)
+    const row = parseAllInts(line)
     row.forEach((num, colIndex) => {
       columns[colIndex].numbers.push(num)
     })

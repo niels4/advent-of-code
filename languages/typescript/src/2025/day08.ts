@@ -1,18 +1,19 @@
 import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
-import { parseIntegerRow } from "#src/lib/parse.ts"
+import { parseAllInts } from "#src/lib/parse.ts"
 
 const { day, year } = getDayAndYear(import.meta.filename)
 
 console.log(`Solving ${year}/${day}...\n`)
 
-type Point3d = [number, number, number]
-
-const parseInput = (input: string) => input.split("\n").map(parseIntegerRow) as Point3d[]
+const parseInput = (input: string): Float64Array => {
+  const allInts = parseAllInts(input)
+  return new Float64Array(allInts)
+}
 
 const part1: AocSolveFunction = (input: string) => {
-  const boxes = parseInput(input)
+  const points = parseInput(input)
   console.log("input:")
-  console.log(boxes)
+  console.log(points)
   return 42
 }
 

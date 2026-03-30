@@ -11,7 +11,7 @@ export const parseInteger = (str: string): Integer => {
 
 const integerRowMatch = /\d+/g
 
-export const parseIntegerRow = (str: string): Integer[] => {
+export const parseAllInts = (str: string): Integer[] => {
   const row: Integer[] = []
   const matches = str.matchAll(integerRowMatch)
   for (const match of matches) {
