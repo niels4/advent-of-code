@@ -15,19 +15,61 @@ export const forEachIndex = (data: unknown[], stride: number, func: (i: number) 
 }
 
 /**
+ * Mutate array in place when swapping 2 values. Preserves the properties that belong to each stride
+ */
+export const swap = (data: unknown[], stride: number, fromIndex: number, toIndex: number): void => {
+  const dataIndex = fromIndex * stride
+  const nextDataIndex = toIndex * stride
+  const tmp = new Array(stride)
+  for (let strideIndex = 0; strideIndex < stride; strideIndex++) {
+    tmp[strideIndex] = data[dataIndex + strideIndex]
+    data[dataIndex + strideIndex] = data[nextDataIndex + strideIndex]
+    data[nextDataIndex + strideIndex] = tmp[strideIndex]
+  }
+}
+
+/**
  * Shuffle a strided-array in place. Preservering the properties that belong to each stride
  */
 export const shuffle = (data: unknown[], stride = 1): void => {
   const len = Math.floor(data.length / stride)
   const maxIndex = len - 1
-  const tmp: unknown[] = new Array(stride)
   for (let itemIndex = 0; itemIndex < maxIndex; itemIndex++) {
     const dataIndex = itemIndex * stride
     const nextDataIndex = randomInt(itemIndex, maxIndex) * stride
-    for (let strideIndex = 0; strideIndex < stride; strideIndex++) {
-      tmp[strideIndex] = data[dataIndex + strideIndex]
-      data[dataIndex + strideIndex] = data[nextDataIndex + strideIndex]
-      data[nextDataIndex + strideIndex] = tmp[strideIndex]
+    swap(data, stride, dataIndex, nextDataIndex)
+  }
+}
+
+/**
+ * Sort a strided-array in place. Preservering the properties that belong to each stride
+ */
+export const quickSort = <T>(
+  data: T[],
+  stride: number,
+  strideIndex: number,
+  compare: (l: T, r: T) => boolean,
+  lo = 0,
+  hi = Math.floor(data.length / stride) - 1,
+): void => {
+  if (hi <= lo) {
+    return
+  }
+  const pivotValue = data[hi * stride + strideIndex]
+  let fromLeft = lo
+  let fromRight = hi - 1
+  while (fromLeft < fromRight) {
+    while (compare(data[fromLeft * stride + strideIndex], pivotValue) && fromLeft < hi) {
+      fromLeft++
     }
+    while (!compare(data[fromRight * stride + strideIndex], pivotValue) && fromRight > lo) {
+      fromRight--
+    }
+    if (fromLeft > fromRight) {
+      break
+    }
+    swap(data, stride, fromLeft, fromRight)
+    fromLeft++
+    fromRight--
   }
 }
