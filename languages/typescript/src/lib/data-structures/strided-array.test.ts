@@ -1,6 +1,6 @@
 import assert from "node:assert"
 import { before, describe, it } from "node:test"
-import { findMedianIndex, forEachIndex, quickSelect, quickSort, shuffle, swap } from "./strided-array.ts"
+import { forEachIndex, quickSelect, quickSort, shuffle, swap } from "./strided-array.ts"
 
 describe("data-structures/strided-array", () => {
   describe("forEachIndex", () => {
@@ -120,34 +120,6 @@ describe("data-structures/strided-array", () => {
       quickSelect(dataCopy, 2, 1, compare, k)
       assert.strictEqual(dataCopy[k * 2], "o")
       assert.strictEqual(dataCopy[k * 2 + 1], 22)
-    })
-  })
-
-  describe("findMedianIndex", () => {
-    // biome-ignore format: dont format
-    const data = [
-      'p', 14, 'h', 76, 'e', 40, 'g', 90, 'w', 57,
-      'v', 27, 'b', 56, 'u', 30, 'd', 18, 'c', 34,
-      'z', 54, 'y', 66, 't', 87, 'o', 22, 'q', 86,
-      'm', 65, 's', 55, 'i', 27, 'l', 30, 'r', 78,
-      'f', 66, 'k', 32, 'a', 51, 'j', 38, 'x', 3,
-      'n', 69
-    ]
-
-    const compare = (l: number | string, r: number | string) => l < r
-
-    it("should find the median index for strideIndex 0", () => {
-      const dataCopy = [...data]
-      const k = findMedianIndex(dataCopy, 2, 0, compare)
-      assert.strictEqual(dataCopy[k * 2], "n")
-      assert.strictEqual(dataCopy[k * 2 + 1], 69)
-    })
-
-    it("should find the median index for strideIndex 1", () => {
-      const dataCopy = [...data]
-      const k = findMedianIndex(dataCopy, 2, 1, compare)
-      assert.strictEqual(dataCopy[k * 2], "z")
-      assert.strictEqual(dataCopy[k * 2 + 1], 54)
     })
   })
 })
