@@ -1,7 +1,6 @@
 import assert from "node:assert"
-import { randomInt } from "node:crypto"
 import { before, describe, it } from "node:test"
-import { forEachIndex, quickSort, shuffle, swap } from "./strided-array.ts"
+import { findMedianIndex, forEachIndex, quickSelect, quickSort, shuffle, swap } from "./strided-array.ts"
 
 describe("data-structures/strided-array", () => {
   describe("forEachIndex", () => {
@@ -51,22 +50,22 @@ describe("data-structures/strided-array", () => {
   describe("quickSort", () => {
     // biome-ignore format: dont format
     const data = [
+      'p', 14, 'h', 76, 'e', 40, 'g', 90, 'w', 57,
+      'v', 27, 'b', 56, 'u', 30, 'd', 18, 'c', 34,
+      'z', 54, 'y', 66, 't', 87, 'o', 22, 'q', 86,
+      'm', 65, 's', 55, 'i', 27, 'l', 30, 'r', 78,
+      'f', 66, 'k', 32, 'a', 51, 'j', 38, 'x', 3,
+      'n', 69
+    ]
+
+    // biome-ignore format: dont format
+    const expectedByStrideIndex0 = [
       'a', 51, 'b', 56, 'c', 34, 'd', 18, 'e', 40,
       'f', 66, 'g', 90, 'h', 76, 'i', 27, 'j', 38,
       'k', 32, 'l', 30, 'm', 65, 'n', 69, 'o', 22,
       'p', 14, 'q', 86, 'r', 78, 's', 55, 't', 87,
       'u', 30, 'v', 27, 'w', 57, 'x', 3,  'y', 66,
       'z', 54
-    ]
-
-    // biome-ignore format: dont format
-    const expectedByStrideIndex0 = [
-      'a', 25, 'b', 98, 'c', 84, 'd', 74, 'e', 54,
-      'f', 39, 'g', 63, 'h', 75, 'i', 99, 'j', 38,
-      'k', 98, 'l', 82, 'm', 19, 'n', 82, 'o', 32,
-      'p', 94, 'q', 7,  'r', 33, 's', 63, 't', 89,
-      'u', 4,  'v', 64, 'w', 74, 'x', 27, 'y', 84,
-      'z', 7
     ]
 
     // biome-ignore format: dont format
@@ -81,7 +80,7 @@ describe("data-structures/strided-array", () => {
 
     const compare = (l: number | string, r: number | string) => l < r
 
-    it.skip("should sort the array by stride index 0", () => {
+    it("should sort the array by stride index 0", () => {
       const dataCopy = [...data]
       quickSort(dataCopy, 2, 0, compare)
       assert.deepStrictEqual(dataCopy, expectedByStrideIndex0)
@@ -91,6 +90,64 @@ describe("data-structures/strided-array", () => {
       const dataCopy = [...data]
       quickSort(dataCopy, 2, 1, compare)
       assert.deepStrictEqual(dataCopy, expectedByStrideIndex1)
+    })
+  })
+
+  describe("quickSelect", () => {
+    // biome-ignore format: dont format
+    const data = [
+      'p', 14, 'h', 76, 'e', 40, 'g', 90, 'w', 57,
+      'v', 27, 'b', 56, 'u', 30, 'd', 18, 'c', 34,
+      'z', 54, 'y', 66, 't', 87, 'o', 22, 'q', 86,
+      'm', 65, 's', 55, 'i', 27, 'l', 30, 'r', 78,
+      'f', 66, 'k', 32, 'a', 51, 'j', 38, 'x', 3,
+      'n', 69
+    ]
+
+    const compare = (l: number | string, r: number | string) => l < r
+
+    it("should mutate the array so that the kth index is in the correct order for strideIndex 0", () => {
+      const dataCopy = [...data]
+      const k = 3
+      quickSelect(dataCopy, 2, 0, compare, k)
+      assert.strictEqual(dataCopy[k * 2], "d")
+      assert.strictEqual(dataCopy[k * 2 + 1], 18)
+    })
+
+    it("should mutate the array so that the kth index is in the correct order for strideIndex 1", () => {
+      const dataCopy = [...data]
+      const k = 3
+      quickSelect(dataCopy, 2, 1, compare, k)
+      assert.strictEqual(dataCopy[k * 2], "o")
+      assert.strictEqual(dataCopy[k * 2 + 1], 22)
+    })
+  })
+
+  describe("findMedianIndex", () => {
+    // biome-ignore format: dont format
+    const data = [
+      'p', 14, 'h', 76, 'e', 40, 'g', 90, 'w', 57,
+      'v', 27, 'b', 56, 'u', 30, 'd', 18, 'c', 34,
+      'z', 54, 'y', 66, 't', 87, 'o', 22, 'q', 86,
+      'm', 65, 's', 55, 'i', 27, 'l', 30, 'r', 78,
+      'f', 66, 'k', 32, 'a', 51, 'j', 38, 'x', 3,
+      'n', 69
+    ]
+
+    const compare = (l: number | string, r: number | string) => l < r
+
+    it("should find the median index for strideIndex 0", () => {
+      const dataCopy = [...data]
+      const k = findMedianIndex(dataCopy, 2, 0, compare)
+      assert.strictEqual(dataCopy[k * 2], "n")
+      assert.strictEqual(dataCopy[k * 2 + 1], 69)
+    })
+
+    it("should find the median index for strideIndex 1", () => {
+      const dataCopy = [...data]
+      const k = findMedianIndex(dataCopy, 2, 1, compare)
+      assert.strictEqual(dataCopy[k * 2], "z")
+      assert.strictEqual(dataCopy[k * 2 + 1], 54)
     })
   })
 })

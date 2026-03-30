@@ -2,7 +2,7 @@
  * Util functions for strided arrays where each item spans multiple elements (e.g. 3D points stored as [x, y, z, x, y, z, ...]).
  */
 
-import { randomInt } from "node:crypto"
+import { randomInt } from "../math-util.ts"
 
 /**
  * Loop over the starting index for each element in the strided array
@@ -34,10 +34,9 @@ export const swap = (data: unknown[], stride: number, fromIndex: number, toIndex
 export const shuffle = (data: unknown[], stride = 1): void => {
   const len = Math.floor(data.length / stride)
   const maxIndex = len - 1
-  for (let itemIndex = 0; itemIndex < maxIndex; itemIndex++) {
-    const dataIndex = itemIndex * stride
-    const nextDataIndex = randomInt(itemIndex, maxIndex) * stride
-    swap(data, stride, dataIndex, nextDataIndex)
+  for (let itemIndex = 0; itemIndex <= maxIndex; itemIndex++) {
+    const nextItemIndex = randomInt(itemIndex, maxIndex)
+    swap(data, stride, itemIndex, nextItemIndex)
   }
 }
 
@@ -77,26 +76,16 @@ const _sort3 = <T>(
 }
 
 /**
- * Sort a strided-array in place. Preservering the properties that belong to each stride
+ * Helper function used by quickSort and quickSelect
  */
-export const quickSort = <T>(
+const _partition = <T>(
   data: T[],
   stride: number,
   strideIndex: number,
   compare: (l: T, r: T) => boolean,
-  lo = 0,
-  hi = Math.floor(data.length / stride) - 1,
-): void => {
-  if (hi <= lo) {
-    return
-  } else if (hi - lo === 1) {
-    _sort2(data, stride, strideIndex, compare, lo)
-    return
-  } else if (hi - lo === 2) {
-    _sort3(data, stride, strideIndex, compare, lo)
-    return
-  }
-
+  lo: number,
+  hi: number,
+): number => {
   const pivotValue = data[hi * stride + strideIndex]
   let fromLeft = lo
   let fromRight = hi - 1
@@ -122,6 +111,77 @@ export const quickSort = <T>(
   }
 
   swap(data, stride, fromLeft, hi)
-  quickSort(data, stride, strideIndex, compare, lo, fromLeft - 1)
-  quickSort(data, stride, strideIndex, compare, fromLeft + 1, hi)
+
+  return fromLeft
+}
+
+/**
+ * Sort a strided-array in place. Preservering the properties that belong to each stride
+ */
+export const quickSort = <T>(
+  data: T[],
+  stride: number,
+  strideIndex: number,
+  compare: (l: T, r: T) => boolean,
+  lo = 0,
+  hi = Math.floor(data.length / stride) - 1,
+): void => {
+  if (hi <= lo) {
+    return
+  } else if (hi - lo === 1) {
+    _sort2(data, stride, strideIndex, compare, lo)
+    return
+  } else if (hi - lo === 2) {
+    _sort3(data, stride, strideIndex, compare, lo)
+    return
+  }
+
+  const pivotIndex = _partition(data, stride, strideIndex, compare, lo, hi)
+
+  quickSort(data, stride, strideIndex, compare, lo, pivotIndex - 1)
+  quickSort(data, stride, strideIndex, compare, pivotIndex + 1, hi)
+}
+
+/**
+ * Mutate a strided-array in place until the kth index has the correct value. Preservering the properties that belong to each stride
+ */
+export const quickSelect = <T>(
+  data: T[],
+  stride: number,
+  strideIndex: number,
+  compare: (l: T, r: T) => boolean,
+  k: number,
+  lo = 0,
+  hi = Math.floor(data.length / stride) - 1,
+): void => {
+  if (hi <= lo) return
+  if (hi - lo === 1) {
+    _sort2(data, stride, strideIndex, compare, lo)
+    return
+  }
+  if (hi - lo === 2) {
+    _sort3(data, stride, strideIndex, compare, lo)
+    return
+  }
+  const pivotIndex = _partition(data, stride, strideIndex, compare, lo, hi)
+  if (k < pivotIndex) {
+    quickSelect(data, stride, strideIndex, compare, k, lo, pivotIndex - 1)
+  } else if (k > pivotIndex) {
+    quickSelect(data, stride, strideIndex, compare, k, pivotIndex + 1, hi)
+  }
+}
+
+/**
+ * Mutate a strided-array in place to find the median index. Preservering the properties that belong to each stride
+ */
+export const findMedianIndex = <T>(
+  data: T[],
+  stride: number,
+  strideIndex: number,
+  compare: (l: T, r: T) => boolean,
+): number => {
+  const len = Math.floor(data.length / stride)
+  const k = Math.floor(len / 2)
+  quickSelect(data, stride, strideIndex, compare, k)
+  return k
 }
