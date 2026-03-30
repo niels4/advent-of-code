@@ -55,21 +55,32 @@ export const quickSort = <T>(
   if (hi <= lo) {
     return
   }
+
   const pivotValue = data[hi * stride + strideIndex]
   let fromLeft = lo
   let fromRight = hi - 1
-  while (fromLeft < fromRight) {
-    while (compare(data[fromLeft * stride + strideIndex], pivotValue) && fromLeft < hi) {
+
+  while (true) {
+    while (compare(data[fromLeft * stride + strideIndex], pivotValue) && fromLeft <= hi) {
       fromLeft++
     }
-    while (!compare(data[fromRight * stride + strideIndex], pivotValue) && fromRight > lo) {
+    while (!compare(data[fromRight * stride + strideIndex], pivotValue) && fromRight >= lo) {
       fromRight--
     }
     if (fromLeft > fromRight) {
       break
     }
+
     swap(data, stride, fromLeft, fromRight)
+
     fromLeft++
     fromRight--
+    if (fromLeft > fromRight) {
+      break
+    }
   }
+
+  swap(data, stride, fromLeft, hi)
+  quickSort(data, stride, strideIndex, compare, lo, fromLeft - 1)
+  quickSort(data, stride, strideIndex, compare, fromLeft + 1, hi)
 }
