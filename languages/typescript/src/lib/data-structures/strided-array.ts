@@ -18,6 +18,9 @@ export const forEachIndex = (data: unknown[], stride: number, func: (i: number) 
  * Mutate array in place when swapping 2 values. Preserves the properties that belong to each stride
  */
 export const swap = (data: unknown[], stride: number, fromIndex: number, toIndex: number): void => {
+  if (fromIndex === toIndex) {
+    return
+  }
   const dataIndex = fromIndex * stride
   const nextDataIndex = toIndex * stride
   const tmp = new Array(stride)
@@ -86,6 +89,8 @@ const _partition = <T>(
   lo: number,
   hi: number,
 ): number => {
+  const pivotIndex = randomInt(lo, hi)
+  swap(data, stride, pivotIndex, hi)
   const pivotValue = data[hi * stride + strideIndex]
   let fromLeft = lo
   let fromRight = hi - 1
