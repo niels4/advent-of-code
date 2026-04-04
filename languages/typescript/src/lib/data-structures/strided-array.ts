@@ -168,6 +168,7 @@ export const quickSort = <T>(
 
 /**
  * Mutate a strided-array in place until the kth index has the correct value. Preservering the properties that belong to each stride
+ * The mutation behavior is used to construct KD search trees
  */
 export const quickSelect = <T>(
   data: T[],
@@ -190,6 +191,7 @@ export const quickSelect = <T>(
     return
   }
   const pivotIndex = _partition(data, stride, strideIndex, compare, lo, hi)
+  // this is just like quick sort, except we only have to follow the partition that contains our number
   if (k < pivotIndex) {
     quickSelect(data, stride, strideIndex, compare, k, lo, pivotIndex - 1)
   } else if (k > pivotIndex) {
