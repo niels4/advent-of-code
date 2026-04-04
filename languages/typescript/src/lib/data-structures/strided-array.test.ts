@@ -1,8 +1,31 @@
 import assert from "node:assert"
 import { before, describe, it } from "node:test"
-import { forEachIndex, quickSelect, quickSort, shuffle, swap } from "./strided-array.ts"
+import { forEachIndex, itemAtIndex, quickSelect, quickSort, shuffle, swap } from "./strided-array.ts"
 
 describe("data-structures/strided-array", () => {
+  describe("itemAtIndex", () => {
+    it("should return the correct item in 1d", () => {
+      const stride = 1
+      const data = ["a", "b", "c", "d", "e"]
+      assert.deepStrictEqual(itemAtIndex(data, stride, 0), ["a"])
+      assert.deepStrictEqual(itemAtIndex(data, stride, 3), ["d"])
+    })
+
+    it("should return the correct item in 2d", () => {
+      const stride = 2
+      const data = ["a", 1, "b", 2, "c", 3, "d", 4, "c", 5]
+      assert.deepStrictEqual(itemAtIndex(data, stride, 0), ["a", 1])
+      assert.deepStrictEqual(itemAtIndex(data, stride, 3), ["d", 4])
+    })
+
+    it("should return the correct item in 3d", () => {
+      const stride = 3
+      const data = ["a", 1, "a1", "b", 2, "b2", "c", 3, "c3", "d", 4, "d4", "c", 5, "c5"]
+      assert.deepStrictEqual(itemAtIndex(data, stride, 0), ["a", 1, "a1"])
+      assert.deepStrictEqual(itemAtIndex(data, stride, 3), ["d", 4, "d4"])
+    })
+  })
+
   describe("forEachIndex", () => {
     const data = ["a", 1, "b", 2, "c", 3]
     const expectedValues = ["a", "b", "c"]

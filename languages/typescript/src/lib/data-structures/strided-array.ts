@@ -1,13 +1,26 @@
 /*
  * Util functions for strided arrays where each item spans multiple elements (e.g. 3D points stored as [x, y, z, x, y, z, ...]).
+ * See the KdTree data-structure for creating multi dimensional (and 1 dimensional) search trees
  */
 
 import { randomInt } from "../math-util.ts"
 
+/*
+ * return an n dimensional vector at the specified index
+ * where n = stride
+ */
+export const itemAtIndex = <T = unknown>(data: T[], stride: number, index: number): T[] => {
+  return data.slice(index * stride, index * stride + stride)
+}
+
 /**
  * Loop over the starting index for each element in the strided array
  */
-export const forEachIndex = (data: unknown[], stride: number, func: (i: number) => void): void => {
+export const forEachIndex = (
+  data: unknown[] | ArrayLike<unknown>,
+  stride: number,
+  func: (i: number) => void,
+): void => {
   const len = Math.floor(data.length / stride)
   for (let i = 0; i < len; i++) {
     func(i * stride)
