@@ -99,13 +99,10 @@ export const pop = (
   }
 
   const result = peek(data, stride)
-  if (data.length > 1) {
-    swap(data, stride, 0, lastIndex)
-    data.length -= stride
-    pushDown(data, stride, 0, compare)
-  } else {
-    data.length = 0
-  }
+  swap(data, stride, 0, lastIndex)
+  data.length -= stride
+  pushDown(data, stride, 0, compare)
+
   return result
 }
 

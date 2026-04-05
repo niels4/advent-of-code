@@ -1,6 +1,12 @@
 import assert from "node:assert"
 import { beforeEach, describe, it } from "node:test"
-import { findPartition, initDisjointSet, isSamePartition, mergePartitions } from "./disjointSet.ts"
+import {
+  findPartition,
+  initDisjointSet,
+  isPartitionRoot,
+  isSamePartition,
+  mergePartitions,
+} from "./disjointSet.ts"
 
 describe("data-structures/disjointSet", () => {
   describe("initDisjointSet", () => {
@@ -32,6 +38,13 @@ describe("data-structures/disjointSet", () => {
       assert.strictEqual(findPartition(dj, 1), findPartition(dj, 4))
       assert(isSamePartition(dj, 1, 4))
       assert(!isSamePartition(dj, 1, 3))
+    })
+
+    it("should be able to identify root nodes - isPartitionRoot", () => {
+      assert(mergePartitions(dj, 1, 4))
+      assert(isPartitionRoot(dj, 4))
+      assert(!isPartitionRoot(dj, 1))
+      assert(isPartitionRoot(dj, 2))
     })
 
     it("should be able to merge 2 sets into 1", () => {
