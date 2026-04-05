@@ -10,6 +10,12 @@ export const initDisjointSet = (size: number): number[] => {
   return data
 }
 
+export const isPartitionRoot = (data: number[], index: number): boolean => {
+  const arrayIndex = index * stride
+  const itemRoot = data[arrayIndex]
+  return itemRoot === index
+}
+
 export const findPartition = (data: number[], index: number): number => {
   const arrayIndex = index * stride
   if (arrayIndex < 0 || arrayIndex >= data.length) {

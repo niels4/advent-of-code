@@ -99,6 +99,25 @@ describe("heap", () => {
         assert.strictEqual(Heap.pop(data), 72)
       })
     })
+
+    describe.skip("should pass this test case", () => {
+      const data = [3, 2, 3, 3, 3, 1, 3, 2, 3, 1, 3, 2, 3]
+
+      before(() => {
+        Heap.heapify(data)
+      })
+
+      it("should pop the values in the correct order", () => {
+        assert.strictEqual(Heap.pop(data, true), 1)
+        assert.strictEqual(Heap.pop(data, true), 1)
+        assert.strictEqual(Heap.pop(data, true), 2)
+        assert.strictEqual(Heap.pop(data, true), 2)
+        assert.strictEqual(Heap.pop(data, true), 2)
+        assert.strictEqual(Heap.pop(data, true), 1)
+        assert.strictEqual(Heap.pop(data, true), 1)
+        assert.strictEqual(Heap.pop(data, true), 1)
+      })
+    })
   })
 
   describe("max heap", () => {
@@ -117,6 +136,25 @@ describe("heap", () => {
       assert.strictEqual(Heap.pop(data, true), 3)
       assert.strictEqual(Heap.pop(data, true), 3)
       assert.strictEqual(Heap.pop(data, true), -9)
+    })
+
+    describe("should pass this test case", () => {
+      const data = [1, 2, 1, 1, 1, 3, 1, 2, 1, 3, 1, 2, 1]
+
+      before(() => {
+        Heap.heapify(data, true)
+      })
+
+      it("should pop the values in the correct order", () => {
+        assert.strictEqual(Heap.pop(data, true), 3)
+        assert.strictEqual(Heap.pop(data, true), 3)
+        assert.strictEqual(Heap.pop(data, true), 2)
+        assert.strictEqual(Heap.pop(data, true), 2)
+        assert.strictEqual(Heap.pop(data, true), 2)
+        assert.strictEqual(Heap.pop(data, true), 1)
+        assert.strictEqual(Heap.pop(data, true), 1)
+        assert.strictEqual(Heap.pop(data, true), 1)
+      })
     })
   })
 })

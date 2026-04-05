@@ -6,7 +6,7 @@
 type BubbleUpCompare = (l: number, r: number) => boolean
 
 const bubbleUpMinCompare: BubbleUpCompare = (l, r) => l < r
-const bubbleUpMaxCompare: BubbleUpCompare = (l, r) => l > r
+const bubbleUpMaxCompare: BubbleUpCompare = (l, r) => r < l
 
 const bubbleUp = (data: number[], index: number, compare: BubbleUpCompare) => {
   if (index === 0) {
@@ -24,7 +24,7 @@ const bubbleUp = (data: number[], index: number, compare: BubbleUpCompare) => {
 
 type PushDownCompare = (l: number, r?: number) => boolean
 const pushDownMinCompare: PushDownCompare = (l, r = Infinity) => l <= r
-const pushDownMaxCompare: PushDownCompare = (l, r = -Infinity) => l >= r
+const pushDownMaxCompare: PushDownCompare = (l, r = -Infinity) => r <= l
 
 const pushDown = (data: number[], index: number, compare: PushDownCompare) => {
   if (index >= data.length - 1) {
