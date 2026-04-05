@@ -27,6 +27,7 @@ const pushDownMinCompare: PushDownCompare = (l, r = Infinity) => l <= r
 const pushDownMaxCompare: PushDownCompare = (l, r = -Infinity) => r <= l
 
 const pushDown = (data: number[], index: number, compare: PushDownCompare) => {
+  // nothing to push down if its one of the last 2 items
   if (index >= data.length - 1) {
     return
   }

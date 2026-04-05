@@ -11,14 +11,14 @@ type ValueCompare = (l: number, r?: number) => boolean
 const bubbleUpMinCompare: ValueCompare = (l, r = Infinity) => l < r
 const bubbleUpMaxCompare: ValueCompare = (l, r = -Infinity) => !bubbleUpMinCompare(l, r)
 
-const bubbleUp = (data: number[], stride: number, index: number, compare: ItemCompare) => {
-  if (index === 0) {
+const bubbleUp = (data: number[], stride: number, itemIndex: number, compare: ItemCompare) => {
+  if (itemIndex === 0) {
     return
   }
 
-  const parentIndex = (index * stride - 1) >> 1
-  if (compare(index, parentIndex)) {
-    swap(data, stride, index, parentIndex)
+  const parentIndex = (itemIndex - 1) >> 1
+  if (compare(itemIndex, parentIndex)) {
+    swap(data, stride, itemIndex, parentIndex)
     bubbleUp(data, stride, parentIndex, compare)
   }
 }
@@ -26,20 +26,22 @@ const bubbleUp = (data: number[], stride: number, index: number, compare: ItemCo
 const pushDownMinCompare: ValueCompare = (l, r = Infinity) => l <= r
 const pushDownMaxCompare: ValueCompare = (l, r = -Infinity) => !pushDownMinCompare(l, r)
 
-const pushDown = (data: number[], stride: number, index: number, compare: ItemCompare) => {
-  if (index >= data.length - 1) {
+const pushDown = (data: number[], stride: number, itemIndex: number, compare: ItemCompare) => {
+  const numItems = Math.floor(data.length / stride)
+  // nothing to push down if its one of the last 2 items
+  if (itemIndex >= numItems - 1) {
     return
   }
-  const leftIndex = index * stride * 2 + 1
+  const leftIndex = itemIndex * 2 + 1
   const rightIndex = leftIndex + 1
-  if (compare(index, leftIndex) && compare(index, rightIndex)) {
+  if (compare(itemIndex, leftIndex) && compare(itemIndex, rightIndex)) {
     return
   }
   if (compare(leftIndex, rightIndex)) {
-    swap(data, stride, index, leftIndex)
+    swap(data, stride, itemIndex, leftIndex)
     pushDown(data, stride, leftIndex, compare)
   } else {
-    swap(data, stride, index, rightIndex)
+    swap(data, stride, itemIndex, rightIndex)
     pushDown(data, stride, rightIndex, compare)
   }
 }
@@ -60,10 +62,10 @@ const stridedCompare = (
 export const heapify = (data: number[], stride: number, strideIndex: number, maxHeap = false): void => {
   const valueCompare = maxHeap ? pushDownMaxCompare : pushDownMinCompare
   const compare = stridedCompare(data, stride, strideIndex, valueCompare)
-  const dataLength = Math.floor(data.length / stride)
-  const lastParentIndex = (dataLength >> 1) - 1
-  for (let i = lastParentIndex; i >= 0; i--) {
-    pushDown(data, stride, i, compare)
+  const numItems = Math.floor(data.length / stride)
+  const lastParentIndex = (numItems >> 1) - 1
+  for (let itemIndex = lastParentIndex; itemIndex >= 0; itemIndex--) {
+    pushDown(data, stride, itemIndex, compare)
   }
 }
 
@@ -76,7 +78,9 @@ export const push = (
 ): void => {
   const valueCompare = maxHeap ? bubbleUpMaxCompare : bubbleUpMinCompare
   const compare = stridedCompare(data, stride, strideIndex, valueCompare)
-  data.push(...value)
+  for (let i = 0; i < stride; i++) {
+    data.push(value[i])
+  }
   const itemIndex = Math.floor(data.length / stride) - 1
   bubbleUp(data, stride, itemIndex, compare)
 }
