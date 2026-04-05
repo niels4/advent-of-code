@@ -1,51 +1,89 @@
 import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
+import { initDisjointSet, isPartitionRoot, mergePartitions } from "#src/lib/data-structures/disjointSet.ts"
+import * as Heap from "#src/lib/data-structures/heap.ts"
 import * as KdTree from "#src/lib/data-structures/kdTree-static.ts"
 import { itemAtIndex } from "#src/lib/data-structures/strided-array.ts"
+import * as SHeap from "#src/lib/data-structures/strided-heap.ts"
 import { parseAllInts } from "#src/lib/parse.ts"
 
 const { day, year } = getDayAndYear(import.meta.filename)
 
 console.log(`Solving ${year}/${day}...\n`)
 
+const NUM_TOP_CIRCUITS = 3
 const dims = 3 // 3 dimensional points
+
+const distancesStride = 3
+const distancesStrideIndex = 0
 
 const parseInput = (input: string): number[] => {
   const allInts = parseAllInts(input)
   return allInts
 }
 
-const part1: AocSolveFunction = (input: string) => {
-  const points = parseInput(input)
-  const numPoints = Math.floor(points.length / dims)
-  console.log("input:1")
-  console.log(points)
-  KdTree.treeify(points, dims)
-  console.log("input:2")
-  console.log(points)
-  const distances: any[] = []
+const part1 =
+  (numConnections: number): AocSolveFunction =>
+  (input: string) => {
+    const points = parseInput(input)
+    const numPoints = Math.floor(points.length / dims)
+    KdTree.treeify(points, dims)
+    const distances: number[] = []
+    const dj = initDisjointSet(numPoints)
 
-  for (let queryIndex = 0; queryIndex < numPoints; queryIndex++) {
-    const p1 = itemAtIndex(points, dims, queryIndex)
-    const nearest = KdTree.findNearest(points, dims, p1, (d) => d > 0)
-    const p2 = itemAtIndex(points, dims, nearest.index)
-    const dist2 = (p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2 + (p1[2] - p2[2]) ** 2
-    console.log("point", p1, "->", p2, " -- ", nearest.distSq, dist2)
-    distances.push({
-      dist: nearest.distSq,
-      dist2,
-      p1,
-      p2,
-      p1x: p1[0],
-      p2x: p2[0],
-      queryIndex,
-      nearest,
-    })
+    for (let i = 0; i < numPoints; i++) {
+      const query = itemAtIndex(points, dims, i)
+      const nearest = KdTree.findNearest(points, dims, query, (d) => d > 0)
+      distances.push(nearest.distSq, i, nearest.index)
+    }
+
+    SHeap.heapify(distances, distancesStride, distancesStrideIndex)
+
+    const directConnections = new Map<number, Set<number>>()
+
+    let connectionsMade = 0
+    while (connectionsMade < numConnections) {
+      const [closestDist, fromIndex, toIndex] = SHeap.pop(distances, distancesStride, distancesStrideIndex)!
+      const fromPoint = itemAtIndex(points, dims, fromIndex)
+      const nextClosest = KdTree.findNearest(points, dims, fromPoint, (d) => d > closestDist)
+      SHeap.push(distances, distancesStride, distancesStrideIndex, [
+        nextClosest.distSq,
+        fromIndex,
+        nextClosest.index,
+      ])
+
+      if (directConnections.get(toIndex)?.has(fromIndex)) {
+        continue
+      }
+
+      mergePartitions(dj, fromIndex, toIndex)
+      connectionsMade++
+
+      let fromConnections = directConnections.get(fromIndex)
+      if (!fromConnections) {
+        fromConnections = new Set<number>()
+        directConnections.set(fromIndex, fromConnections)
+      }
+      fromConnections.add(toIndex)
+    }
+
+    const partitionSizes: number[] = []
+
+    for (let i = 0; i < numPoints; i++) {
+      if (isPartitionRoot(dj, i)) {
+        partitionSizes.push(dj[i * 2 + 1])
+      }
+    }
+
+    Heap.heapify(partitionSizes, true)
+
+    let result = 1
+    for (let i = 0; i < NUM_TOP_CIRCUITS; i++) {
+      const nextVal = Heap.pop(partitionSizes, true)!
+      result *= nextVal
+    }
+
+    return result
   }
-
-  distances.sort((l, r) => l.dist - r.dist)
-  console.log(distances)
-  return 42
-}
 
 // const part2: AocSolveFunction = (input: string) => {
 //   console.log("input:")
@@ -57,17 +95,17 @@ await runPart({
   year,
   input: `${day}-sample`,
   part: 1,
-  solve: part1,
+  solve: part1(10),
   output: "test",
 })
 
-// await runPart({
-//   year,
-//   input: day,
-//   part: 1,
-//   solve: part1,
-//   output: "copy",
-// })
+await runPart({
+  year,
+  input: day,
+  part: 1,
+  solve: part1(1000),
+  output: "test",
+})
 
 // await runPart({
 //   year,
