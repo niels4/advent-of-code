@@ -1,7 +1,6 @@
 import assert from "node:assert"
 import { beforeEach, describe, it } from "node:test"
 import { findPartition, initDisjointSet, isSamePartition, mergePartitions } from "./disjointSet.ts"
-import { itemAtIndex } from "./strided-array.ts"
 
 describe("data-structures/disjointSet", () => {
   describe("initDisjointSet", () => {

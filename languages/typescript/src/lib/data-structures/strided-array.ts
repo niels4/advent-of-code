@@ -59,7 +59,7 @@ export const shuffle = (data: unknown[], stride = 1): void => {
 /**
  * Private function to optimize quickSort when we are down to 2 elements
  */
-const _sort2 = <T>(
+export const _sort2 = <T>(
   data: T[],
   stride: number,
   strideIndex: number,
@@ -76,7 +76,7 @@ const _sort2 = <T>(
 /**
  * Private function to optimize quickSort when we are down to 3 elements
  */
-const _sort3 = <T>(
+export const _sort3 = <T>(
   data: T[],
   stride: number,
   strideIndex: number,
@@ -179,9 +179,6 @@ export const quickSelect = <T>(
   lo = 0,
   hi = Math.floor(data.length / stride) - 1,
 ): void => {
-  if (hi <= lo) {
-    return
-  }
   if (hi - lo === 1) {
     _sort2(data, stride, strideIndex, compare, lo)
     return

@@ -1,6 +1,6 @@
 import assert from "node:assert"
 import { before, describe, it } from "node:test"
-import { forEachIndex, itemAtIndex, quickSelect, quickSort, shuffle, swap } from "./strided-array.ts"
+import { _sort2, forEachIndex, itemAtIndex, quickSelect, quickSort, shuffle, swap } from "./strided-array.ts"
 
 describe("data-structures/strided-array", () => {
   describe("itemAtIndex", () => {
@@ -113,6 +113,31 @@ describe("data-structures/strided-array", () => {
       const dataCopy = [...data]
       quickSort(dataCopy, 2, 1, compare)
       assert.deepStrictEqual(dataCopy, expectedByStrideIndex1)
+    })
+  })
+
+  describe("_sort2", () => {
+    it("should sort 2 numbers", () => {
+      const data1 = [1, 2]
+      _sort2(data1, 1, 0, (l, r) => l < r, 0)
+      assert.deepStrictEqual(data1, [1, 2])
+      const data2 = [2, 1]
+      _sort2(data2, 1, 0, (l, r) => l < r, 0)
+      assert.deepStrictEqual(data2, [1, 2])
+    })
+  })
+
+  describe("_sort3", () => {
+    it("should sort 2 numbers", () => {
+      const data1 = [1, 2, 3]
+      _sort2(data1, 1, 0, (l, r) => l < r, 0)
+      assert.deepStrictEqual(data1, [1, 2, 3])
+      const data2 = [2, 1, 3]
+      _sort2(data2, 1, 0, (l, r) => l < r, 0)
+      assert.deepStrictEqual(data2, [1, 2, 3])
+      const data3 = [3, 2, 1]
+      _sort2(data3, 1, 0, (l, r) => l < r, 0)
+      assert.deepStrictEqual(data2, [1, 2, 3])
     })
   })
 
