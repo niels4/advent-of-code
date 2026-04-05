@@ -85,11 +85,59 @@ const part1 =
     return result
   }
 
-// const part2: AocSolveFunction = (input: string) => {
-//   console.log("input:")
-//   console.log(input)
-//   return 44
-// }
+const part2: AocSolveFunction = (input: string) => {
+  const points = parseInput(input)
+  const numPoints = Math.floor(points.length / dims)
+  KdTree.treeify(points, dims)
+  const distances: number[] = []
+  const dj = initDisjointSet(numPoints)
+
+  for (let i = 0; i < numPoints; i++) {
+    const query = itemAtIndex(points, dims, i)
+    const nearest = KdTree.findNearest(points, dims, query, (d) => d > 0)
+    distances.push(nearest.distSq, i, nearest.index)
+  }
+
+  SHeap.heapify(distances, distancesStride, distancesStrideIndex)
+
+  const directConnections = new Map<number, Set<number>>()
+
+  let remainingCircuits = numPoints
+  let lastConnectionFrom = -1
+  let lastConnectionTo = -1
+  while (remainingCircuits > 1) {
+    const [closestDist, fromIndex, toIndex] = SHeap.pop(distances, distancesStride, distancesStrideIndex)!
+    const fromPoint = itemAtIndex(points, dims, fromIndex)
+    const nextClosest = KdTree.findNearest(points, dims, fromPoint, (d) => d > closestDist)
+    SHeap.push(distances, distancesStride, distancesStrideIndex, [
+      nextClosest.distSq,
+      fromIndex,
+      nextClosest.index,
+    ])
+
+    if (directConnections.get(toIndex)?.has(fromIndex)) {
+      continue
+    }
+
+    if (mergePartitions(dj, fromIndex, toIndex)) {
+      remainingCircuits--
+      lastConnectionFrom = fromIndex
+      lastConnectionTo = toIndex
+    }
+
+    let fromConnections = directConnections.get(fromIndex)
+    if (!fromConnections) {
+      fromConnections = new Set<number>()
+      directConnections.set(fromIndex, fromConnections)
+    }
+    fromConnections.add(toIndex)
+  }
+
+  const fromPoint = itemAtIndex(points, dims, lastConnectionFrom)
+  const toPoint = itemAtIndex(points, dims, lastConnectionTo)
+
+  return fromPoint[0] * toPoint[0]
+}
 
 await runPart({
   year,
@@ -107,18 +155,18 @@ await runPart({
   output: "test",
 })
 
-// await runPart({
-//   year,
-//   input: `${day}-sample`,
-//   part: 2,
-//   solve: part2,
-//   output: "test",
-// })
+await runPart({
+  year,
+  input: `${day}-sample`,
+  part: 2,
+  solve: part2,
+  output: "test",
+})
 
-// await runPart({
-//   year,
-//   input: day,
-//   part: 2,
-//   solve: part2,
-//   output: "copy",
-// })
+await runPart({
+  year,
+  input: day,
+  part: 2,
+  solve: part2,
+  output: "test",
+})
