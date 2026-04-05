@@ -1,6 +1,6 @@
 import assert from "node:assert"
 import { before, describe, it } from "node:test"
-import { treeify } from "./kdTree-static.ts"
+import { findNearest, treeify } from "./kdTree-static.ts"
 import { itemAtIndex } from "./strided-array.ts"
 
 describe("data-structures/kdTree-static", () => {
@@ -21,6 +21,21 @@ describe("data-structures/kdTree-static", () => {
       it("should structure the array like a binary search tree", () => {
         const expected = [1, 2, 4, 9, 17, 33, 900]
         assert.deepStrictEqual(data, expected)
+      })
+
+      describe("containing duplicates", () => {
+        const stride = 1
+        let data: number[]
+
+        before(() => {
+          data = [4, 3, 4, 7, 6]
+          treeify(data, stride)
+        })
+
+        it("should move equal values to the left side of the median", () => {
+          const expected = [3, 4, 4, 6, 7]
+          assert.deepStrictEqual(data, expected)
+        })
       })
     })
 
@@ -89,6 +104,62 @@ describe("data-structures/kdTree-static", () => {
         assert.deepStrictEqual(itemAtIndex(data, stride, 2), p1)
         assert.deepStrictEqual(itemAtIndex(data, stride, 4), p4)
         assert.deepStrictEqual(itemAtIndex(data, stride, 6), p5)
+      })
+    })
+  })
+
+  describe("findNearest", () => {
+    describe("1 dimensional arrays", () => {
+      const stride = 1
+      let data: number[]
+
+      before(() => {
+        data = [1, 33, 9, 2, 4, 900, 17]
+        treeify(data, stride)
+      })
+
+      ;(
+        [
+          ["find the nearest value", 2.1, 2],
+          ["find the nearest value", 2.999, 2],
+          ["find the nearest value", 3.8, 4],
+          ["find the lower value when equally between 2 values", 3, 2],
+        ] as [string, number, number][]
+      ).forEach(([test, query, expected]) => {
+        it(`should ${test}: ${query} -> ${expected}`, () => {
+          const { index, distSq } = findNearest(data, stride, [query])
+          console.log(`${query} -> ${expected} : ${distSq}`)
+          const actual = data[index]
+          assert.strictEqual(actual, expected)
+        })
+      })
+
+      describe("with filter", () => {
+        describe("by distanceSquared", () => {
+          it("should filter elements by distanceSquared", () => {
+            const { index: i1 } = findNearest(data, stride, [2.1])
+            assert.strictEqual(data[i1], 2)
+            const { index: i2 } = findNearest(data, stride, [2.1], (d) => d > 30 ** 2)
+            assert.strictEqual(data[i2], 33)
+
+            const { index: i3 } = findNearest(data, stride, [2.1], (d) => d > 100 ** 2)
+            assert.strictEqual(data[i3], 900)
+          })
+        })
+
+        describe("by index", () => {
+          it("should omit the specific elment from its search ", () => {
+            const { index: i1 } = findNearest(data, stride, [2.1])
+            assert.strictEqual(data[i1], 2, "finds the index of closest value to 2")
+            const { index: i2 } = findNearest(data, stride, [2.1], (_, i) => i !== i1)
+            assert.strictEqual(data[i2], 4, "finds the nearest value omitting the first result")
+
+            const { index: i3 } = findNearest(data, stride, [3.8])
+            assert.strictEqual(data[i3], 4, "finds the index of closest value to 4")
+            const { index: i4 } = findNearest(data, stride, [3.8], (_, i) => i !== i3)
+            assert.strictEqual(data[i4], 2, "finds the nearest value omitting the first result")
+          })
+        })
       })
     })
   })

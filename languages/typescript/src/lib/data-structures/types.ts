@@ -1,5 +1,3 @@
-export type NumericValue = number | bigint
-
 export type NumericArray =
   | number[]
   | bigint[]
@@ -14,3 +12,5 @@ export type NumericArray =
   | Float64Array
   | BigInt64Array
   | BigUint64Array
+
+export type NumericValue = NumericArray[number]

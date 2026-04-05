@@ -16,7 +16,7 @@
  */
 
 import { quickSelect } from "./strided-array.ts"
-import type { NumericArray } from "./types.ts"
+import type { NumericArray, NumericValue } from "./types.ts"
 
 export const treeify = (
   data: NumericArray,
@@ -25,10 +25,71 @@ export const treeify = (
   start = 0,
   end = Math.floor(data.length / stride) - 1,
 ): void => {
-  if (end <= start) return
+  if (end <= start) {
+    return
+  }
   const strideIndex = depth % stride
   const k = Math.floor((start + end) / 2)
   quickSelect(data as number[], stride, strideIndex, (a, b) => a < b, k, start, end)
   treeify(data, stride, depth + 1, start, k - 1)
   treeify(data, stride, depth + 1, k + 1, end)
+}
+
+export type NearestFilter = (bestValue: NumericValue, bestIndex: number) => boolean
+
+export type BestResult = {
+  distSq: number
+  index: number
+}
+
+const computeDistanceSquared = <T extends NumericValue>(
+  data: T[],
+  stride: number,
+  index: number,
+  query: T[],
+): number => {
+  let distSq: NumericValue = 0
+  for (let i = 0; i < stride; i++) {
+    distSq += (data[index * stride + i] - query[i]) ** 2
+  }
+  return distSq
+}
+
+export const findNearest = <T extends NumericValue>(
+  data: T[],
+  stride: number,
+  query: T[],
+  filter?: NearestFilter,
+  depth = 0,
+  start = 0,
+  end = Math.floor(data.length / stride) - 1,
+  best: BestResult = { distSq: Infinity, index: -1 },
+): BestResult => {
+  if (end < start) {
+    return best
+  }
+  const strideIndex = depth % stride
+  const k = Math.floor((start + end) / 2)
+  const distSq = computeDistanceSquared(data, stride, k, query)
+  if (distSq < best.distSq && (!filter || filter(distSq, k))) {
+    best.distSq = distSq
+    best.index = k
+  }
+
+  const itemCompareValue = data[k * stride + strideIndex]
+  const queryCompareValue = query[strideIndex]
+
+  const distToPlaneSquared = (itemCompareValue - queryCompareValue) ** 2
+
+  const searchLeft = query[strideIndex] < data[k * stride + strideIndex]
+  const searchBoth = distToPlaneSquared < distSq || best.index === -1
+
+  if (searchLeft || searchBoth) {
+    findNearest(data, stride, query, filter, depth + 1, start, k - 1, best)
+  }
+  if (!searchLeft || searchBoth) {
+    findNearest(data, stride, query, filter, depth + 1, k + 1, end, best)
+  }
+
+  return best
 }
