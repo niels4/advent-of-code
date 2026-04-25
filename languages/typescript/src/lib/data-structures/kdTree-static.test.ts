@@ -1,7 +1,7 @@
 import assert from "node:assert"
 import { before, describe, it } from "node:test"
 import { findNearest, treeify } from "./kdTree-static.ts"
-import { itemAtIndex } from "./strided-array.ts"
+import { itemAtPosition } from "./strided-array.ts"
 
 describe("data-structures/kdTree-static", () => {
   describe("treeify", () => {
@@ -57,19 +57,19 @@ describe("data-structures/kdTree-static", () => {
       })
 
       it("should use x axis for first median value", () => {
-        assert.deepStrictEqual(itemAtIndex(data, stride, 3), p2)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 3), p2)
       })
 
       it("should use the y axis to find the 2 medians on the next depth", () => {
-        assert.deepStrictEqual(itemAtIndex(data, stride, 1), p0)
-        assert.deepStrictEqual(itemAtIndex(data, stride, 5), p3)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 1), p0)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 5), p3)
       })
 
       it("should sort the next depth based on the previous median value", () => {
-        assert.deepStrictEqual(itemAtIndex(data, stride, 0), p_1)
-        assert.deepStrictEqual(itemAtIndex(data, stride, 2), p1)
-        assert.deepStrictEqual(itemAtIndex(data, stride, 4), p4)
-        assert.deepStrictEqual(itemAtIndex(data, stride, 6), p5)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 0), p_1)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 2), p1)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 4), p4)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 6), p5)
       })
     })
 
@@ -91,19 +91,19 @@ describe("data-structures/kdTree-static", () => {
       })
 
       it("should use x axis for first median value", () => {
-        assert.deepStrictEqual(itemAtIndex(data, stride, 3), p2)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 3), p2)
       })
 
       it("should use the y axis to find the 2 medians on the next depth", () => {
-        assert.deepStrictEqual(itemAtIndex(data, stride, 1), p0)
-        assert.deepStrictEqual(itemAtIndex(data, stride, 5), p3)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 1), p0)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 5), p3)
       })
 
       it("should sort the next depth based on the previous median value", () => {
-        assert.deepStrictEqual(itemAtIndex(data, stride, 0), p_1)
-        assert.deepStrictEqual(itemAtIndex(data, stride, 2), p1)
-        assert.deepStrictEqual(itemAtIndex(data, stride, 4), p4)
-        assert.deepStrictEqual(itemAtIndex(data, stride, 6), p5)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 0), p_1)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 2), p1)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 4), p4)
+        assert.deepStrictEqual(itemAtPosition(data, stride, 6), p5)
       })
     })
   })

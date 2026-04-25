@@ -3,7 +3,7 @@
  * and its all I will need for these advent of code problems
  */
 
-import { itemAtIndex, swap } from "./strided-array.ts"
+import { itemAtPosition, swapPositions } from "./strided-array.ts"
 
 type ItemCompare = (index1: number, index2: number) => boolean
 type ValueCompare = (l: number, r?: number) => boolean
@@ -18,7 +18,7 @@ const bubbleUp = (data: number[], stride: number, itemIndex: number, compare: It
 
   const parentIndex = (itemIndex - 1) >> 1
   if (compare(itemIndex, parentIndex)) {
-    swap(data, stride, itemIndex, parentIndex)
+    swapPositions(data, stride, itemIndex, parentIndex)
     bubbleUp(data, stride, parentIndex, compare)
   }
 }
@@ -38,10 +38,10 @@ const pushDown = (data: number[], stride: number, itemIndex: number, compare: It
     return
   }
   if (compare(leftIndex, rightIndex)) {
-    swap(data, stride, itemIndex, leftIndex)
+    swapPositions(data, stride, itemIndex, leftIndex)
     pushDown(data, stride, leftIndex, compare)
   } else {
-    swap(data, stride, itemIndex, rightIndex)
+    swapPositions(data, stride, itemIndex, rightIndex)
     pushDown(data, stride, rightIndex, compare)
   }
 }
@@ -99,7 +99,7 @@ export const pop = (
   }
 
   const result = peek(data, stride)
-  swap(data, stride, 0, lastIndex)
+  swapPositions(data, stride, 0, lastIndex)
   data.length -= stride
   pushDown(data, stride, 0, compare)
 
@@ -107,5 +107,5 @@ export const pop = (
 }
 
 export const peek = (data: number[], stride: number): number[] | undefined => {
-  return itemAtIndex(data, stride, 0)
+  return itemAtPosition(data, stride, 0)
 }

@@ -1,22 +1,49 @@
 /*
- * Util functions for strided arrays where each item spans multiple elements (e.g. 3D points stored as [x, y, z, x, y, z, ...]).
+ * Util functions for strided arrays where each item spans multiple array indices (e.g. 3D points stored as [x0, y0, z0, x1, y1, z1, ...]).
  * See the KdTree data-structure for creating multi dimensional (and 1 dimensional) search trees
+ * Naming conventions:
+ * - Stride: The number of dimensions each item has. An array of 3d points has a stride of 3,
+ *   an array of 2d points has a stride of 1, an array of scalars has a stride of 1.
+ * - Item: an n dimensional item where n = stride
+ * - Value: 1 scalar value with the item. An item with n dimensions will have n values.
+ * - Position: The logical order of items within the array.
+ * - ItemIndex: The starting array index of the item. The itemIndex = item position * stride
+ * - ValueIndex: The index pointing to a specfic dimension within the item. For example, with 3d points:
+ *   xValueIndex = itemIndex + 0
+ *   yValueIndex = itemIndex + 1
+ *   zValueIndex = itemIndex + 2
+ *
+ *   For example in an array with a stride of 3:
+ *   data = [1, 2, 3, 11, 12, 13, 21, 22, 23, 31, 32, 33 ]
+ *   The item with position 2 is [21, 22, 23]
+ *   Its itemIndex = 2 * 3 = 6
+ *   data = [position 0 -> 1, 2, 3, position 1, itemIndex of 3 -> 11, 12, 13, position2, itemIndex of 6 -> 21, 22, 23, position 3 -> 31, 32, 33 ]
+ *   Its xValueIndex = 6 + 0 -> data[6] = 21
+ *   Its yValueIndex = 6 + 1 -> data[7] = 22
+ *   Its zValueIndex = 6 + 2 -> data[8] = 23
  */
 
 import { randomInt } from "../math-util.ts"
 
+export type StridedCompare<T> = (
+  leftValue: T,
+  rightValue: T,
+  leftItemIndex: number,
+  rightItemIndex: number,
+) => boolean
+
 /*
- * return an n dimensional vector at the specified index
+ * return copy of n dimensional item at the specified position as an array of length n
  * where n = stride
  */
-export const itemAtIndex = <T = unknown>(data: T[], stride: number, index: number): T[] => {
+export const itemAtPosition = <T = unknown>(data: T[], stride: number, index: number): T[] => {
   return data.slice(index * stride, index * stride + stride)
 }
 
 /**
- * Loop over the starting index for each element in the strided array
+ * Loop over the item index for each item in the strided array
  */
-export const forEachIndex = (
+export const forEachItemIndex = (
   data: unknown[] | ArrayLike<unknown>,
   stride: number,
   func: (i: number) => void,
@@ -28,19 +55,23 @@ export const forEachIndex = (
 }
 
 /**
- * Mutate array in place when swapping 2 values. Preserves the properties that belong to each stride
+ * Mutate array in place when swapping 2 items. Preserves the properties that belong to each dimension
  */
-export const swap = (data: unknown[], stride: number, fromIndex: number, toIndex: number): void => {
-  if (fromIndex === toIndex) {
+export const swapPositions = (
+  data: unknown[],
+  stride: number,
+  fromPosition: number,
+  toPosition: number,
+): void => {
+  if (fromPosition === toPosition) {
     return
   }
-  const dataIndex = fromIndex * stride
-  const nextDataIndex = toIndex * stride
-  const tmp = new Array(stride)
+  const itemIndex = fromPosition * stride
+  const nextItemIndex = toPosition * stride
   for (let strideIndex = 0; strideIndex < stride; strideIndex++) {
-    tmp[strideIndex] = data[dataIndex + strideIndex]
-    data[dataIndex + strideIndex] = data[nextDataIndex + strideIndex]
-    data[nextDataIndex + strideIndex] = tmp[strideIndex]
+    const tmp = data[itemIndex + strideIndex]
+    data[itemIndex + strideIndex] = data[nextItemIndex + strideIndex]
+    data[nextItemIndex + strideIndex] = tmp
   }
 }
 
@@ -52,48 +83,50 @@ export const shuffle = (data: unknown[], stride = 1): void => {
   const maxIndex = len - 1
   for (let itemIndex = 0; itemIndex <= maxIndex; itemIndex++) {
     const nextItemIndex = randomInt(itemIndex, maxIndex)
-    swap(data, stride, itemIndex, nextItemIndex)
+    swapPositions(data, stride, itemIndex, nextItemIndex)
   }
 }
 
 /**
- * Private function to optimize quickSort when we are down to 2 elements
+ * Private function to optimize quickSort when we are down to 2 items
  */
 export const _sort2 = <T>(
   data: T[],
   stride: number,
   strideIndex: number,
-  compare: (l: T, r: T) => boolean,
-  startIndex: number,
+  compare: StridedCompare<T>,
+  startPosition: number,
 ): void => {
-  const val1 = data[startIndex * stride + strideIndex]
-  const val2 = data[(startIndex + 1) * stride + strideIndex]
-  if (!compare(val1, val2)) {
-    swap(data, stride, startIndex, startIndex + 1)
+  const item1Index = startPosition * stride
+  const item2Index = item1Index + stride
+  const val1 = data[item1Index + strideIndex]
+  const val2 = data[item2Index + strideIndex]
+  if (!compare(val1, val2, item1Index, item2Index)) {
+    swapPositions(data, stride, startPosition, startPosition + 1)
   }
 }
 
 /**
- * Private function to optimize quickSort when we are down to 3 elements
+ * Private function to optimize quickSort when we are down to 3 items
  */
 export const _sort3 = <T>(
   data: T[],
   stride: number,
   strideIndex: number,
-  compare: (l: T, r: T) => boolean,
+  compare: StridedCompare<T>,
   startIndex: number,
 ): void => {
   const a = startIndex
   const b = startIndex + 1
   const c = startIndex + 2
   if (!compare(data[a * stride + strideIndex], data[b * stride + strideIndex])) {
-    swap(data, stride, a, b)
+    swapPositions(data, stride, a, b)
   }
   if (!compare(data[b * stride + strideIndex], data[c * stride + strideIndex])) {
-    swap(data, stride, b, c)
+    swapPositions(data, stride, b, c)
   }
   if (!compare(data[a * stride + strideIndex], data[b * stride + strideIndex])) {
-    swap(data, stride, a, b)
+    swapPositions(data, stride, a, b)
   }
 }
 
@@ -104,12 +137,12 @@ const _partition = <T>(
   data: T[],
   stride: number,
   strideIndex: number,
-  compare: (l: T, r: T) => boolean,
+  compare: StridedCompare<T>,
   lo: number,
   hi: number,
 ): number => {
-  const pivotIndex = randomInt(lo, hi)
-  swap(data, stride, pivotIndex, hi)
+  const pivotIndex = randomInt(lo, hi) // choose a pivot indox randomly so we avoid the worst case scenario with already sorted lists
+  swapPositions(data, stride, pivotIndex, hi) // move our pivot to the end
   const pivotValue = data[hi * stride + strideIndex]
   let fromLeft = lo
   let fromRight = hi - 1
@@ -125,7 +158,7 @@ const _partition = <T>(
       break
     }
 
-    swap(data, stride, fromLeft, fromRight)
+    swapPositions(data, stride, fromLeft, fromRight)
 
     fromLeft++
     fromRight--
@@ -134,7 +167,7 @@ const _partition = <T>(
     }
   }
 
-  swap(data, stride, fromLeft, hi)
+  swapPositions(data, stride, fromLeft, hi)
 
   return fromLeft
 }
@@ -146,7 +179,7 @@ export const quickSort = <T>(
   data: T[],
   stride: number,
   strideIndex: number,
-  compare: (l: T, r: T) => boolean,
+  compare: StridedCompare<T>,
   lo = 0,
   hi = Math.floor(data.length / stride) - 1,
 ): void => {
@@ -174,7 +207,7 @@ export const quickSelect = <T>(
   data: T[],
   stride: number,
   strideIndex: number,
-  compare: (l: T, r: T) => boolean,
+  compare: StridedCompare<T>,
   k: number,
   lo = 0,
   hi = Math.floor(data.length / stride) - 1,

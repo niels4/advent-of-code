@@ -2,7 +2,7 @@ import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-o
 import { initDisjointSet, isPartitionRoot, mergePartitions } from "#src/lib/data-structures/disjointSet.ts"
 import * as Heap from "#src/lib/data-structures/heap.ts"
 import * as KdTree from "#src/lib/data-structures/kdTree-static.ts"
-import { itemAtIndex } from "#src/lib/data-structures/strided-array.ts"
+import { itemAtPosition } from "#src/lib/data-structures/strided-array.ts"
 import * as SHeap from "#src/lib/data-structures/strided-heap.ts"
 import { parseAllInts } from "#src/lib/parse.ts"
 
@@ -31,7 +31,7 @@ const part1 =
     const dj = initDisjointSet(numPoints)
 
     for (let i = 0; i < numPoints; i++) {
-      const query = itemAtIndex(points, dims, i)
+      const query = itemAtPosition(points, dims, i)
       const nearest = KdTree.findNearest(points, dims, query, (d) => d > 0)
       distances.push(nearest.distSq, i, nearest.index)
     }
@@ -43,7 +43,7 @@ const part1 =
     let connectionsMade = 0
     while (connectionsMade < numConnections) {
       const [closestDist, fromIndex, toIndex] = SHeap.pop(distances, distancesStride, distancesStrideIndex)!
-      const fromPoint = itemAtIndex(points, dims, fromIndex)
+      const fromPoint = itemAtPosition(points, dims, fromIndex)
       const nextClosest = KdTree.findNearest(points, dims, fromPoint, (d) => d > closestDist)
       SHeap.push(distances, distancesStride, distancesStrideIndex, [
         nextClosest.distSq,
@@ -93,7 +93,7 @@ const part2: AocSolveFunction = (input: string) => {
   const dj = initDisjointSet(numPoints)
 
   for (let i = 0; i < numPoints; i++) {
-    const query = itemAtIndex(points, dims, i)
+    const query = itemAtPosition(points, dims, i)
     const nearest = KdTree.findNearest(points, dims, query, (d) => d > 0)
     distances.push(nearest.distSq, i, nearest.index)
   }
@@ -107,7 +107,7 @@ const part2: AocSolveFunction = (input: string) => {
   let lastConnectionTo = -1
   while (remainingCircuits > 1) {
     const [closestDist, fromIndex, toIndex] = SHeap.pop(distances, distancesStride, distancesStrideIndex)!
-    const fromPoint = itemAtIndex(points, dims, fromIndex)
+    const fromPoint = itemAtPosition(points, dims, fromIndex)
     const nextClosest = KdTree.findNearest(points, dims, fromPoint, (d) => d > closestDist)
     SHeap.push(distances, distancesStride, distancesStrideIndex, [
       nextClosest.distSq,
@@ -133,8 +133,8 @@ const part2: AocSolveFunction = (input: string) => {
     fromConnections.add(toIndex)
   }
 
-  const fromPoint = itemAtIndex(points, dims, lastConnectionFrom)
-  const toPoint = itemAtIndex(points, dims, lastConnectionTo)
+  const fromPoint = itemAtPosition(points, dims, lastConnectionFrom)
+  const toPoint = itemAtPosition(points, dims, lastConnectionTo)
 
   return fromPoint[0] * toPoint[0]
 }
