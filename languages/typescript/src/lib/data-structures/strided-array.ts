@@ -25,18 +25,24 @@
 
 import { randomInt } from "../math-util.ts"
 
+type Position = number
+
+type Index = number
+
+type IndexOffset = number
+
 export type StridedCompare<T> = (
   leftValue: T,
   rightValue: T,
-  leftItemIndex: number,
-  rightItemIndex: number,
+  leftItemIndex: Index,
+  rightItemIndex: Index,
 ) => boolean
 
 /*
  * return copy of n dimensional item at the specified position as an array of length n
  * where n = stride
  */
-export const itemAtPosition = <T = unknown>(data: T[], stride: number, index: number): T[] => {
+export const itemAtPosition = <T = unknown>(data: T[], stride: IndexOffset, index: Index): T[] => {
   return data.slice(index * stride, index * stride + stride)
 }
 
@@ -46,7 +52,7 @@ export const itemAtPosition = <T = unknown>(data: T[], stride: number, index: nu
 export const forEachItemIndex = (
   data: unknown[] | ArrayLike<unknown>,
   stride: number,
-  func: (i: number) => void,
+  func: (i: Index) => void,
 ): void => {
   const len = Math.floor(data.length / stride)
   for (let i = 0; i < len; i++) {
@@ -60,8 +66,8 @@ export const forEachItemIndex = (
 export const swapPositions = (
   data: unknown[],
   stride: number,
-  fromPosition: number,
-  toPosition: number,
+  fromPosition: Position,
+  toPosition: Position,
 ): void => {
   if (fromPosition === toPosition) {
     return
@@ -93,9 +99,9 @@ export const shuffle = (data: unknown[], stride = 1): void => {
 export const _sort2 = <T>(
   data: T[],
   stride: number,
-  strideIndex: number,
+  strideIndex: IndexOffset,
   compare: StridedCompare<T>,
-  startPosition: number,
+  startPosition: Position,
 ): void => {
   const item1Index = startPosition * stride
   const item2Index = item1Index + stride
@@ -112,9 +118,9 @@ export const _sort2 = <T>(
 export const _sort3 = <T>(
   data: T[],
   stride: number,
-  strideIndex: number,
+  strideIndex: IndexOffset,
   compare: StridedCompare<T>,
-  startPosition: number,
+  startPosition: Position,
 ): void => {
   const item1Position = startPosition
   const item2Position = startPosition + 1
@@ -146,40 +152,52 @@ export const _sort3 = <T>(
 const _partition = <T>(
   data: T[],
   stride: number,
-  strideIndex: number,
+  strideIndex: IndexOffset,
   compare: StridedCompare<T>,
-  lo: number,
-  hi: number,
+  loPos: Position,
+  hiPos: Position,
 ): number => {
-  const pivotIndex = randomInt(lo, hi) // choose a pivot indox randomly so we avoid the worst case scenario with already sorted lists
-  swapPositions(data, stride, pivotIndex, hi) // move our pivot to the end
-  const pivotValue = data[hi * stride + strideIndex]
-  let fromLeft = lo
-  let fromRight = hi - 1
+  const pivotPosition = randomInt(loPos, hiPos) // choose a pivot indox randomly so we avoid the worst case scenario with already sorted lists
+  swapPositions(data, stride, pivotPosition, hiPos) // move our pivot to the end
+  const pivotIndex = hiPos * stride
+  const pivotValue = data[pivotIndex + strideIndex]
+  let fromLeftPos = loPos
+  let fromRightPos = hiPos - 1
+  let compareIndex: Index
 
   while (true) {
-    while (compare(data[fromLeft * stride + strideIndex], pivotValue) && fromLeft <= hi) {
-      fromLeft++
+    compareIndex = fromLeftPos * stride
+    while (
+      compare(data[compareIndex + strideIndex], pivotValue, compareIndex, pivotIndex) &&
+      fromLeftPos <= hiPos
+    ) {
+      fromLeftPos++
+      compareIndex += stride
     }
-    while (!compare(data[fromRight * stride + strideIndex], pivotValue) && fromRight >= lo) {
-      fromRight--
+    compareIndex = fromRightPos * stride
+    while (
+      !compare(data[compareIndex + strideIndex], pivotValue, compareIndex, pivotIndex) &&
+      fromRightPos >= loPos
+    ) {
+      fromRightPos--
+      compareIndex -= stride
     }
-    if (fromLeft > fromRight) {
+    if (fromLeftPos > fromRightPos) {
       break
     }
 
-    swapPositions(data, stride, fromLeft, fromRight)
+    swapPositions(data, stride, fromLeftPos, fromRightPos)
 
-    fromLeft++
-    fromRight--
-    if (fromLeft > fromRight) {
+    fromLeftPos++
+    fromRightPos--
+    if (fromLeftPos > fromRightPos) {
       break
     }
   }
 
-  swapPositions(data, stride, fromLeft, hi)
+  swapPositions(data, stride, fromLeftPos, hiPos)
 
-  return fromLeft
+  return fromLeftPos
 }
 
 /**
