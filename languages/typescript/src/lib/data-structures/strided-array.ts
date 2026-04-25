@@ -114,19 +114,29 @@ export const _sort3 = <T>(
   stride: number,
   strideIndex: number,
   compare: StridedCompare<T>,
-  startIndex: number,
+  startPosition: number,
 ): void => {
-  const a = startIndex
-  const b = startIndex + 1
-  const c = startIndex + 2
-  if (!compare(data[a * stride + strideIndex], data[b * stride + strideIndex])) {
-    swapPositions(data, stride, a, b)
+  const item1Position = startPosition
+  const item2Position = startPosition + 1
+  const item3Position = startPosition + 2
+  const item1Index = item1Position * stride
+  const item2Index = item1Index + stride
+  const item3Index = item2Index + stride
+
+  let leftItemIndex = item1Index + strideIndex
+  let rightItemIndex = item2Index + strideIndex
+  if (!compare(data[leftItemIndex], data[rightItemIndex], leftItemIndex, rightItemIndex)) {
+    swapPositions(data, stride, item1Position, item2Position)
   }
-  if (!compare(data[b * stride + strideIndex], data[c * stride + strideIndex])) {
-    swapPositions(data, stride, b, c)
+  leftItemIndex = item2Index + strideIndex
+  rightItemIndex = item3Index + strideIndex
+  if (!compare(data[leftItemIndex], data[rightItemIndex], leftItemIndex, rightItemIndex)) {
+    swapPositions(data, stride, item2Position, item3Position)
   }
-  if (!compare(data[a * stride + strideIndex], data[b * stride + strideIndex])) {
-    swapPositions(data, stride, a, b)
+  leftItemIndex = item1Index + strideIndex
+  rightItemIndex = item2Index + strideIndex
+  if (!compare(data[leftItemIndex], data[rightItemIndex], leftItemIndex, rightItemIndex)) {
+    swapPositions(data, stride, item1Position, item2Position)
   }
 }
 
