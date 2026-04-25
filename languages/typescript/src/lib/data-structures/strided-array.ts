@@ -208,27 +208,27 @@ export const quickSort = <T>(
   stride: number,
   strideIndex: number,
   compare: StridedCompare<T>,
-  lo = 0,
-  hi = Math.floor(data.length / stride) - 1,
+  loPos: Position = 0,
+  hiPos: Position = Math.floor(data.length / stride) - 1,
 ): void => {
-  if (hi <= lo) {
+  if (hiPos <= loPos) {
     return
-  } else if (hi - lo === 1) {
-    _sort2(data, stride, strideIndex, compare, lo)
+  } else if (hiPos - loPos === 1) {
+    _sort2(data, stride, strideIndex, compare, loPos)
     return
-  } else if (hi - lo === 2) {
-    _sort3(data, stride, strideIndex, compare, lo)
+  } else if (hiPos - loPos === 2) {
+    _sort3(data, stride, strideIndex, compare, loPos)
     return
   }
 
-  const pivotIndex = _partition(data, stride, strideIndex, compare, lo, hi)
+  const pivotIndex = _partition(data, stride, strideIndex, compare, loPos, hiPos)
 
-  quickSort(data, stride, strideIndex, compare, lo, pivotIndex - 1)
-  quickSort(data, stride, strideIndex, compare, pivotIndex + 1, hi)
+  quickSort(data, stride, strideIndex, compare, loPos, pivotIndex - 1)
+  quickSort(data, stride, strideIndex, compare, pivotIndex + 1, hiPos)
 }
 
 /**
- * Mutate a strided-array in place until the kth index has the correct value. Preservering the properties that belong to each stride
+ * Mutate a strided-array in place until the kth position has the correct value. Preservering the properties that belong to each stride
  * The mutation behavior is used to construct KD search trees
  */
 export const quickSelect = <T>(
@@ -236,23 +236,23 @@ export const quickSelect = <T>(
   stride: number,
   strideIndex: number,
   compare: StridedCompare<T>,
-  k: number,
-  lo = 0,
-  hi = Math.floor(data.length / stride) - 1,
+  k: Position,
+  loPos: Position = 0,
+  hiPos: Position = Math.floor(data.length / stride) - 1,
 ): void => {
-  if (hi - lo === 1) {
-    _sort2(data, stride, strideIndex, compare, lo)
+  if (hiPos - loPos === 1) {
+    _sort2(data, stride, strideIndex, compare, loPos)
     return
   }
-  if (hi - lo === 2) {
-    _sort3(data, stride, strideIndex, compare, lo)
+  if (hiPos - loPos === 2) {
+    _sort3(data, stride, strideIndex, compare, loPos)
     return
   }
-  const pivotIndex = _partition(data, stride, strideIndex, compare, lo, hi)
+  const pivotPosition = _partition(data, stride, strideIndex, compare, loPos, hiPos)
   // this is just like quick sort, except we only have to follow the partition that contains our number
-  if (k < pivotIndex) {
-    quickSelect(data, stride, strideIndex, compare, k, lo, pivotIndex - 1)
-  } else if (k > pivotIndex) {
-    quickSelect(data, stride, strideIndex, compare, k, pivotIndex + 1, hi)
+  if (k < pivotPosition) {
+    quickSelect(data, stride, strideIndex, compare, k, loPos, pivotPosition - 1)
+  } else if (k > pivotPosition) {
+    quickSelect(data, stride, strideIndex, compare, k, pivotPosition + 1, hiPos)
   }
 }
