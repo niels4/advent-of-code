@@ -25,11 +25,11 @@
 
 import { randomInt } from "../math-util.ts"
 
-type Position = number
+export type Position = number
 
-type Index = number
+export type Index = number
 
-type IndexOffset = number
+export type IndexOffset = number
 
 export type StridedCompare<T> = (
   leftValue: T,
