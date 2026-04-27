@@ -5,6 +5,7 @@ import {
   itemAtPosition,
   quickSelect,
   quickSort,
+  type StridedCompare,
   shuffle,
   swapPositions,
 } from "./strided-array.ts"
@@ -108,17 +109,19 @@ describe("data-structures/strided-array", () => {
       'g', 90
     ]
 
-    const compare = (l: number | string, r: number | string) => l < r
-
     it("should sort the array by stride index 0", () => {
       const dataCopy = [...data]
-      quickSort(dataCopy, 2, 0, compare)
+      const strideIndex = 0
+      const compare: StridedCompare = (li, ri) => dataCopy[li + strideIndex] < dataCopy[ri + strideIndex]
+      quickSort(dataCopy, 2, compare)
       assert.deepStrictEqual(dataCopy, expectedByStrideIndex0)
     })
 
     it("should sort the array by stride index 1", () => {
       const dataCopy = [...data]
-      quickSort(dataCopy, 2, 1, compare)
+      const strideIndex = 1
+      const compare: StridedCompare = (li, ri) => dataCopy[li + strideIndex] < dataCopy[ri + strideIndex]
+      quickSort(dataCopy, 2, compare)
       assert.deepStrictEqual(dataCopy, expectedByStrideIndex1)
     })
   })
@@ -134,12 +137,12 @@ describe("data-structures/strided-array", () => {
       'n', 69
     ]
 
-    const compare = (l: number | string, r: number | string) => l < r
-
     it("should mutate the array so that the kth index is in the correct order for strideIndex 0", () => {
       const dataCopy = [...data]
       const k = 3
-      quickSelect(dataCopy, 2, 0, compare, k)
+      const strideIndex = 0
+      const compare: StridedCompare = (li, ri) => dataCopy[li + strideIndex] < dataCopy[ri + strideIndex]
+      quickSelect(dataCopy, 2, compare, k)
       assert.strictEqual(dataCopy[k * 2], "d")
       assert.strictEqual(dataCopy[k * 2 + 1], 18)
     })
@@ -147,7 +150,9 @@ describe("data-structures/strided-array", () => {
     it("should mutate the array so that the kth index is in the correct order for strideIndex 1", () => {
       const dataCopy = [...data]
       const k = 3
-      quickSelect(dataCopy, 2, 1, compare, k)
+      const strideIndex = 1
+      const compare: StridedCompare = (li, ri) => dataCopy[li + strideIndex] < dataCopy[ri + strideIndex]
+      quickSelect(dataCopy, 2, compare, k)
       assert.strictEqual(dataCopy[k * 2], "o")
       assert.strictEqual(dataCopy[k * 2 + 1], 22)
     })

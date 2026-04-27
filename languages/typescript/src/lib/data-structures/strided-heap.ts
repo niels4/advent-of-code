@@ -1,8 +1,3 @@
-/*
- * A D-ary heap can have better performance in most situations, but I like the simplicity of a binary heap
- * and its all I will need for these advent of code problems
- */
-
 import { itemAtPosition, swapPositions } from "./strided-array.ts"
 
 type ItemCompare = (index1: number, index2: number) => boolean

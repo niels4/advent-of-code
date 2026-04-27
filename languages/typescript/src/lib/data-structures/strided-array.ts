@@ -31,12 +31,7 @@ export type Index = number
 
 export type IndexOffset = number
 
-export type StridedCompare<T> = (
-  leftValue: T,
-  rightValue: T,
-  leftItemIndex: Index,
-  rightItemIndex: Index,
-) => boolean
+export type StridedCompare = (leftItemIndex: Index, rightItemIndex: Index) => boolean
 
 /*
  * return copy of n dimensional item at the specified position as an array of length n
@@ -99,15 +94,12 @@ export const shuffle = (data: unknown[], stride = 1): void => {
 export const _sort2 = <T>(
   data: T[],
   stride: number,
-  strideIndex: IndexOffset,
-  compare: StridedCompare<T>,
+  compare: StridedCompare,
   startPosition: Position,
 ): void => {
   const item1Index = startPosition * stride
   const item2Index = item1Index + stride
-  const val1 = data[item1Index + strideIndex]
-  const val2 = data[item2Index + strideIndex]
-  if (!compare(val1, val2, item1Index, item2Index)) {
+  if (!compare(item1Index, item2Index)) {
     swapPositions(data, stride, startPosition, startPosition + 1)
   }
 }
@@ -118,8 +110,7 @@ export const _sort2 = <T>(
 export const _sort3 = <T>(
   data: T[],
   stride: number,
-  strideIndex: IndexOffset,
-  compare: StridedCompare<T>,
+  compare: StridedCompare,
   startPosition: Position,
 ): void => {
   const item1Position = startPosition
@@ -129,19 +120,13 @@ export const _sort3 = <T>(
   const item2Index = item1Index + stride
   const item3Index = item2Index + stride
 
-  let leftItemIndex = item1Index + strideIndex
-  let rightItemIndex = item2Index + strideIndex
-  if (!compare(data[leftItemIndex], data[rightItemIndex], leftItemIndex, rightItemIndex)) {
+  if (!compare(item1Index, item2Index)) {
     swapPositions(data, stride, item1Position, item2Position)
   }
-  leftItemIndex = item2Index + strideIndex
-  rightItemIndex = item3Index + strideIndex
-  if (!compare(data[leftItemIndex], data[rightItemIndex], leftItemIndex, rightItemIndex)) {
+  if (!compare(item2Index, item3Index)) {
     swapPositions(data, stride, item2Position, item3Position)
   }
-  leftItemIndex = item1Index + strideIndex
-  rightItemIndex = item2Index + strideIndex
-  if (!compare(data[leftItemIndex], data[rightItemIndex], leftItemIndex, rightItemIndex)) {
+  if (!compare(item1Index, item2Index)) {
     swapPositions(data, stride, item1Position, item2Position)
   }
 }
@@ -152,33 +137,25 @@ export const _sort3 = <T>(
 const _partition = <T>(
   data: T[],
   stride: number,
-  strideIndex: IndexOffset,
-  compare: StridedCompare<T>,
+  compare: StridedCompare,
   loPos: Position,
   hiPos: Position,
 ): number => {
   const pivotPosition = randomInt(loPos, hiPos) // choose a pivot indox randomly so we avoid the worst case scenario with already sorted lists
   swapPositions(data, stride, pivotPosition, hiPos) // move our pivot to the end
   const pivotIndex = hiPos * stride
-  const pivotValue = data[pivotIndex + strideIndex]
   let fromLeftPos = loPos
   let fromRightPos = hiPos - 1
   let compareIndex: Index
 
   while (true) {
     compareIndex = fromLeftPos * stride
-    while (
-      compare(data[compareIndex + strideIndex], pivotValue, compareIndex, pivotIndex) &&
-      fromLeftPos <= hiPos
-    ) {
+    while (compare(compareIndex, pivotIndex) && fromLeftPos <= hiPos) {
       fromLeftPos++
       compareIndex += stride
     }
     compareIndex = fromRightPos * stride
-    while (
-      !compare(data[compareIndex + strideIndex], pivotValue, compareIndex, pivotIndex) &&
-      fromRightPos >= loPos
-    ) {
+    while (!compare(compareIndex, pivotIndex) && fromRightPos >= loPos) {
       fromRightPos--
       compareIndex -= stride
     }
@@ -206,25 +183,24 @@ const _partition = <T>(
 export const quickSort = <T>(
   data: T[],
   stride: number,
-  strideIndex: number,
-  compare: StridedCompare<T>,
+  compare: StridedCompare,
   loPos: Position = 0,
   hiPos: Position = Math.floor(data.length / stride) - 1,
 ): void => {
   if (hiPos <= loPos) {
     return
   } else if (hiPos - loPos === 1) {
-    _sort2(data, stride, strideIndex, compare, loPos)
+    _sort2(data, stride, compare, loPos)
     return
   } else if (hiPos - loPos === 2) {
-    _sort3(data, stride, strideIndex, compare, loPos)
+    _sort3(data, stride, compare, loPos)
     return
   }
 
-  const pivotIndex = _partition(data, stride, strideIndex, compare, loPos, hiPos)
+  const pivotIndex = _partition(data, stride, compare, loPos, hiPos)
 
-  quickSort(data, stride, strideIndex, compare, loPos, pivotIndex - 1)
-  quickSort(data, stride, strideIndex, compare, pivotIndex + 1, hiPos)
+  quickSort(data, stride, compare, loPos, pivotIndex - 1)
+  quickSort(data, stride, compare, pivotIndex + 1, hiPos)
 }
 
 /**
@@ -234,25 +210,24 @@ export const quickSort = <T>(
 export const quickSelect = <T>(
   data: T[],
   stride: number,
-  strideIndex: number,
-  compare: StridedCompare<T>,
+  compare: StridedCompare,
   k: Position,
   loPos: Position = 0,
   hiPos: Position = Math.floor(data.length / stride) - 1,
 ): void => {
   if (hiPos - loPos === 1) {
-    _sort2(data, stride, strideIndex, compare, loPos)
+    _sort2(data, stride, compare, loPos)
     return
   }
   if (hiPos - loPos === 2) {
-    _sort3(data, stride, strideIndex, compare, loPos)
+    _sort3(data, stride, compare, loPos)
     return
   }
-  const pivotPosition = _partition(data, stride, strideIndex, compare, loPos, hiPos)
+  const pivotPosition = _partition(data, stride, compare, loPos, hiPos)
   // this is just like quick sort, except we only have to follow the partition that contains our number
   if (k < pivotPosition) {
-    quickSelect(data, stride, strideIndex, compare, k, loPos, pivotPosition - 1)
+    quickSelect(data, stride, compare, k, loPos, pivotPosition - 1)
   } else if (k > pivotPosition) {
-    quickSelect(data, stride, strideIndex, compare, k, pivotPosition + 1, hiPos)
+    quickSelect(data, stride, compare, k, pivotPosition + 1, hiPos)
   }
 }

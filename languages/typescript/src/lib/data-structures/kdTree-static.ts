@@ -30,7 +30,14 @@ export const treeify = (
   }
   const strideIndex = depth % stride
   const k = Math.floor((start + end) / 2)
-  quickSelect(data as number[], stride, strideIndex, (a, b) => a < b, k, start, end)
+  quickSelect(
+    data as number[],
+    stride,
+    (li, ri) => data[li + strideIndex] < data[ri + strideIndex],
+    k,
+    start,
+    end,
+  )
   treeify(data, stride, depth + 1, start, k - 1)
   treeify(data, stride, depth + 1, k + 1, end)
 }
