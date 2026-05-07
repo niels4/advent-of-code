@@ -18,30 +18,44 @@ const parseInput = (input: string): Devices => {
   return devices
 }
 
-const part1: AocSolveFunction = (input: string) => {
-  const devices = parseInput(input)
-  const deviceIds = ["you"]
-  let paths = 0
-  while (deviceIds.length > 0) {
-    const deviceId = deviceIds.pop()
-    const outs = devices.get(deviceId!)!
+const countPaths = (
+  devices: Devices,
+  start: DeviceId,
+  end: DeviceId,
+  memo = new Map<string, number>(),
+): number => {
+  const memoResult = memo.get(start)
+  if (memoResult != null) {
+    return memoResult
+  }
+
+  let result = 0
+
+  const outs = devices.get(start)!
+  if (outs.includes(end)) {
+    result = 1
+  } else if (!outs.includes("out")) {
     for (const out of outs) {
-      if (out === "out") {
-        paths++
-      } else {
-        deviceIds.push(out)
-      }
+      result += countPaths(devices, out, end, memo)
     }
   }
 
-  return paths
+  memo.set(start, result)
+  return result
 }
 
-// const part2: AocSolveFunction = (input: string) => {
-//   console.log("input:")
-//   console.log(input)
-//   return 44
-// }
+const part1: AocSolveFunction = (input: string) => {
+  const devices = parseInput(input)
+  return countPaths(devices, "you", "out")
+}
+
+const part2: AocSolveFunction = (input: string) => {
+  const devices = parseInput(input)
+  const p1 = countPaths(devices, "svr", "fft")
+  const p2 = countPaths(devices, "fft", "dac")
+  const p3 = countPaths(devices, "dac", "out")
+  return p1 * p2 * p3
+}
 
 await runPart({
   year,
@@ -56,21 +70,21 @@ await runPart({
   input: day,
   part: 1,
   solve: part1,
-  output: "copy",
+  output: "test",
 })
 
-// await runPart({
-//   year,
-//   input: `${day}-sample`,
-//   part: 2,
-//   solve: part2,
-//   output: "test",
-// })
+await runPart({
+  year,
+  input: `${day}_2-sample`,
+  part: 2,
+  solve: part2,
+  output: "test",
+})
 
-// await runPart({
-//   year,
-//   input: day,
-//   part: 2,
-//   solve: part2,
-//   output: "copy",
-// })
+await runPart({
+  year,
+  input: day,
+  part: 2,
+  solve: part2,
+  output: "test",
+})
