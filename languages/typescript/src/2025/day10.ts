@@ -94,11 +94,12 @@ const part1: AocSolveFunction = (input: string) => {
   return sum(machines.map(findMinPresses))
 }
 
-// const part2: AocSolveFunction = (input: string) => {
-//   console.log("input:")
-//   console.log(input)
-//   return 44
-// }
+/**
+ * I recognize part 2 as an integer linear programming problem.
+ * I was able to solve this using https://github.com/IanManske/YALPS
+ * However I don't want to use any external libraries for my final solution,
+ * so I will come back to this problem once I implement my own constraint solver
+ */
 
 await runPart({
   year,
@@ -115,19 +116,3 @@ await runPart({
   solve: part1,
   output: "test",
 })
-
-// await runPart({
-//   year,
-//   input: `${day}-sample`,
-//   part: 2,
-//   solve: part2,
-//   output: "test",
-// })
-
-// await runPart({
-//   year,
-//   input: day,
-//   part: 2,
-//   solve: part2,
-//   output: "copy",
-// })
