@@ -3,9 +3,9 @@ import type { FloatArray } from "../data-structures/types.ts"
 
 const EPSILON = 1e-9
 
-export const isClose = (a: number, b: number) => {
-  return Math.abs(a - b) < EPSILON
-}
+export const isClose = (a: number, b: number) => Math.abs(a - b) < EPSILON
+
+export const allClose = (A: FloatArray, B: FloatArray) => A.every((val, i) => isClose(val, B[i]))
 
 /**
  * Transforms an augmented matrix [A|b] into Row Echelon Form (REF) in-place.
@@ -57,4 +57,56 @@ export const toREF = (matrix: FloatArray, stride: number): boolean => {
   }
 
   return true
+}
+
+/**
+ * Solves a system of equations for a matrix already in Row Echelon Form.
+ *
+ * Performs back-substitution starting from the last row. This function
+ * assumes the matrix is upper-triangular and that all diagonal elements
+ * are non-zero.
+ *
+ * @param matrix - The flat array representing the augmented matrix in REF.
+ * @param stride - The number of columns (n + 1).
+ * @returns A new array containing the solution vector x.
+ */
+export const solveREF = <T extends FloatArray>(matrix: T, stride: number): number[] => {
+  const numCols = stride
+  const numRows = numCols - 1
+  if (matrix.length !== numRows * numCols) {
+    throw new Error(`Invalid augmented matrix size for ${numRows} dimensional set of equations`)
+  }
+
+  const result = new Array<number>(numRows)
+
+  for (let resultIndex = numRows - 1; resultIndex >= 0; resultIndex--) {
+    const coefficient = matrix[resultIndex * numCols + resultIndex]
+    let rhs = matrix[resultIndex * numCols + numCols - 1]
+    for (let i = resultIndex + 1; i < numRows; i++) {
+      const nextCoefficient = matrix[resultIndex * numCols + i]
+      rhs -= nextCoefficient * result[i]
+    }
+    result[resultIndex] = rhs / coefficient
+  }
+
+  return result
+}
+
+/**
+ * High-level orchestrator that solves the system Ax = b.
+ * Where A is an n x n matrix
+ *
+ * This is the primary entry point for callers. It mutates the matrix
+ * in-place to Row Echelon Form and then performs back-substitution.
+ *
+ * @param matrix - The flat array representing the augmented matrix [A|b].
+ * @param stride - The number of columns (n + 1).
+ * @returns The solution vector x, or undefined if no unique solution exists.
+ */
+export const solve = <T extends FloatArray>(matrix: T, stride: number): number[] | undefined => {
+  const refResult = toREF(matrix, stride)
+  if (!refResult) {
+    return undefined
+  }
+  return solveREF(matrix, stride)
 }
