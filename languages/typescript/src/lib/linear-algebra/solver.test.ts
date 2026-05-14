@@ -4,10 +4,35 @@ import { toREF } from "./solver.ts"
 
 // augmented matrices with right hand side vector in the right most column
 
-const matrix2d = [2, 3, 8, 5, -1, 3]
-const matrix2dNoSolution = [1, 1, 2, 2, 2, 5]
-
-const matrix3d = [1, 1, 1, 6, 0, 2, 5, -4, 2, 5, -1, 27]
+// biome-ignore format: matrix format
+const matrix2d = [
+  2, 3, 8,
+  5, -1, 3
+]
+// biome-ignore format: matrix format
+const matrix2dNoSolution = [
+  1, 1, 2,
+  2, 2, 5
+]
+// biome-ignore format: matrix format
+const matrix3d = [
+  1, 1, 1, 6,
+  0, 2, 5, -4,
+  2, 5, -1, 27
+]
+// biome-ignore format: matrix format
+const matrix3dInfSolutions = [
+  1, 2, 3, 1,
+  4, 5, 6, 1,
+  7, 8, 9, 1
+]
+// biome-ignore format: matrix format
+const matrix4d = [
+  1, 1, 1, 1, 10,
+  1, -1, 2, 2, 12,
+  2, 1, -1, 1, 5,
+  -1, 2, 1, 2, 10
+]
 
 describe("linear-algebra/solver", () => {
   describe("toREF", () => {
@@ -42,7 +67,11 @@ describe("linear-algebra/solver", () => {
         })
 
         it("should mutate the matrix to be in REF", () => {
-          const expected = [5, -1, 3, 0, 17 / 5, 34 / 5]
+          // biome-ignore format: matrix format
+          const expected = [
+            5, -1, 3,
+            0, 17 / 5, 34 / 5
+          ]
           assert.deepStrictEqual(matrix, expected)
         })
       })
@@ -76,7 +105,52 @@ describe("linear-algebra/solver", () => {
         })
 
         it("should mutate the matrix to be in REF", () => {
-          const expected = [2, 5, -1, 27, 0, 2, 5, -4, 0, 0, 21 / 4, -21 / 2]
+          // biome-ignore format: matrix format
+          const expected = [
+            2, 5, -1, 27,
+            0, 2, 5, -4,
+            0, 0, 21 / 4, -21 / 2
+          ]
+          assert.deepStrictEqual(matrix, expected)
+        })
+      })
+
+      it("Inifite solutions", () => {
+        let matrix: number[]
+        let result: boolean
+        before(() => {
+          matrix = [...matrix3dInfSolutions]
+          result = toREF(matrix, stride)
+        })
+
+        it("should return false", () => {
+          assert.strictEqual(result, false)
+        })
+      })
+    })
+
+    describe("4d equations", () => {
+      const stride = 5 // 4d equation stride = 4 dimensions + right hand side value
+      it("unique solution", () => {
+        let matrix: number[]
+        let result: boolean
+        before(() => {
+          matrix = [...matrix4d]
+          result = toREF(matrix, stride)
+        })
+
+        it("should return true", () => {
+          assert.strictEqual(result, true)
+        })
+
+        it("should mutate the matrix to be in REF", () => {
+          // biome-ignore format: matrix format
+          const expected = [
+            2, 1, -1, 1, 5,
+            0, 2.5, 0.5, 2.5, 12.5,
+            0, 0, 2.8, 3, 17,
+            0, 0, 0, -1.5, -3.5
+          ]
           assert.deepStrictEqual(matrix, expected)
         })
       })
