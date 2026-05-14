@@ -24,6 +24,7 @@
  */
 
 import { randomInt } from "../math-util.ts"
+import type { NumericArray } from "./types.ts"
 
 export type Position = number
 
@@ -59,7 +60,7 @@ export const forEachItemIndex = (
  * Mutate array in place when swapping 2 items. Preserves the properties that belong to each dimension
  */
 export const swapPositions = (
-  data: unknown[],
+  data: unknown[] | NumericArray,
   stride: number,
   fromPosition: Position,
   toPosition: Position,
