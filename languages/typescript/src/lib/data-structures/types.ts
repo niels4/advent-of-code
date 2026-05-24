@@ -14,4 +14,4 @@ export type IntArray =
 
 export type NumericArray = FloatArray | IntArray
 
-export type NumericValue = NumericArray[number]
+export type NumericValue = number | bigint
