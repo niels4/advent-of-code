@@ -1,56 +1,9 @@
-import type { NumericArray, NumericValue } from "../data-structures/types.ts"
-import { subRows, swapRows } from "./rowOperations.ts"
-
-const EPSILON = 1e-9
-
-export const isZero = (val: NumericValue): boolean => Math.abs(val as number) < EPSILON
-
-export type IntegerMatrix = {
-  data: bigint[]
-  cols: number
-  augCols?: number
-}
-
-export type MatrixVars = {
-  pivots: number[]
-  free: number[]
-}
-
-export type Solution =
-  | undefined
-  | {
-      particular: NumericArray
-      nullspace: NumericArray[]
-    }
-
-export const printMatrix = (matrix: IntegerMatrix) => {
-  const { data, cols } = matrix
-
-  const colWidths = new Array(cols).fill(1)
-  const strings = new Array(data.length)
-  data.forEach((val, i) => {
-    const col = i % cols
-    const str = String(val)
-    colWidths[col] = Math.max(colWidths[col], str.length)
-    strings[i] = str
-  })
-
-  strings.forEach((str, i) => {
-    const col = i % cols
-    if (col === 0) {
-      process.stdout.write("\n")
-    }
-    const paddingSize = colWidths[col] - str.length + 1
-    process.stdout.write(" ".repeat(paddingSize) + str)
-  })
-  process.stdout.write("\n")
-}
+import { negateRow, subRows, swapRows } from "./rowOperations.ts"
+import type { IntegerMatrix, MatrixVars } from "./util.ts"
 
 /**
  * Transforms an augmented matrix into Upper Triangular form (Row Echelon Form)
- * using only integer operations.
- * * @param data - The flat array representing the augmented matrix
- * @param cols - The number of columns (including the RHS vector)
+ * using only allowed integer row operations.
  */
 export const toRefInteger = (matrix: IntegerMatrix): MatrixVars => {
   const { data, cols, augCols = 0 } = matrix
@@ -109,4 +62,38 @@ export const toRefInteger = (matrix: IntegerMatrix): MatrixVars => {
   }
 
   return { pivots, free }
+}
+
+/**
+ * Transforms an augmented matrix already in Upper Triangular form (Row Echelon Form)
+ * into Row Herminte Normal Form using only allowed integer row operations.
+ */
+export const toRowHnf = (matrix: IntegerMatrix, { pivots }: Pick<MatrixVars, "pivots">) => {
+  if (pivots.length === 0) {
+    return
+  }
+  const { data, cols } = matrix
+
+  for (let pivotRow = 0; pivotRow < pivots.length; pivotRow++) {
+    const pivotCol = pivots[pivotRow]
+    const rowOffset = pivotRow * cols
+    let pivotVal = data[rowOffset + pivotCol]
+
+    if (pivotVal < 0n) {
+      pivotVal = -pivotVal
+      negateRow(data, cols, pivotRow)
+    }
+
+    for (let aboveRow = pivotRow - 1; aboveRow >= 0; aboveRow--) {
+      const aboveVal = data[aboveRow * cols + pivotCol]
+      if (aboveVal >= 0n && aboveVal < pivotVal) {
+        continue
+      }
+      let factor = aboveVal / pivotVal
+      if (aboveVal < 0n) {
+        factor -= 1n
+      }
+      subRows(data, cols, aboveRow, pivotRow, factor)
+    }
+  }
 }
