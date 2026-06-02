@@ -1,112 +1,153 @@
-import { swapPositions } from "../data-structures/strided-array.ts"
-import type { FloatArray } from "../data-structures/types.ts"
-
-const EPSILON = 1e-9
-
-export const isClose = (a: number, b: number) => Math.abs(a - b) < EPSILON
-
-export const allClose = (A: FloatArray, B: FloatArray) => A.every((val, i) => isClose(val, B[i]))
+import type { NumericArray } from "../data-structures/types.ts"
+import { subRows, swapRows } from "./rowOperations.ts"
+import { isZero, type Matrix, type MatrixVars, type Solution } from "./util.ts"
 
 /**
- * Transforms an augmented matrix [A|b] into Row Echelon Form (REF) in-place.
- *
- * Uses Gaussian elimination with partial pivoting for numerical stability.
- * If a column is encountered where no suitable pivot exists (all values < 1e-9),
- * the transformation is aborted.
- *
- * @param matrix - The flat array representing the augmented matrix.
- * @param numcols - The number of columns (n + 1).
- * @returns True if the matrix was successfully reduced to REF;
- *          False if the matrix is singular or non-invertible.
+ * Perform row operations to modify in place an augmented matrix
+ * returns 2 separate lists containing the indices of the free and pivot variables
  */
-export const toREF = (matrix: FloatArray, stride: number): boolean => {
-  const numCols = stride
-  const numRows = numCols - 1
-  if (matrix.length !== numRows * numCols) {
-    throw new Error(`Invalid augmented matrix size for ${numRows} dimensional set of equations`)
-  }
+export const toRef = (matrix: Matrix): MatrixVars => {
+  const { data, cols, augCols = 0 } = matrix
+  const n = cols - augCols
+  const pivots: number[] = []
+  const free: number[] = []
+  const numRows = Math.floor(data.length / cols)
 
+  let pivotRow = 0
   for (let pivotIndex = 0; pivotIndex < numRows; pivotIndex++) {
-    let maxPivotRow = pivotIndex
-    let maxPivotValue = matrix[pivotIndex * numCols + pivotIndex] // move diagonally across the matrix
-    for (let row = pivotIndex + 1; row < numRows; row++) {
-      const nextPivot = Math.abs(matrix[row * numCols + pivotIndex])
-      if (Math.abs(nextPivot) > Math.abs(maxPivotValue)) {
-        maxPivotValue = nextPivot
+    let maxPivot = data[pivotRow * cols + pivotIndex]
+    let maxPivotRow = pivotRow
+    for (let row = pivotRow + 1; row < numRows; row++) {
+      const val = data[row * cols + pivotIndex]
+      if (val > maxPivot) {
+        maxPivot = val
         maxPivotRow = row
       }
     }
 
-    if (Math.abs(maxPivotValue) < EPSILON) {
-      return false
+    if (isZero(maxPivot)) {
+      if (pivotIndex < n) {
+        free.push(pivotIndex)
+      }
+      continue
     }
 
-    if (maxPivotRow !== pivotIndex) {
-      swapPositions(matrix, numCols, pivotIndex, maxPivotRow)
+    if (pivotIndex < n) {
+      pivots.push(pivotIndex)
     }
 
-    for (let eliminationRow = pivotIndex + 1; eliminationRow < numRows; eliminationRow++) {
-      const factor = matrix[eliminationRow * numCols + pivotIndex] / maxPivotValue
-      matrix[eliminationRow * numCols + pivotIndex] = 0
-      for (let eliminationCol = pivotIndex + 1; eliminationCol < numCols; eliminationCol++) {
-        const subtractValueIndex = pivotIndex * numCols + eliminationCol
-        const eliminationValueIndex = eliminationRow * numCols + eliminationCol
-        matrix[eliminationValueIndex] -= matrix[subtractValueIndex] * factor
+    if (maxPivotRow !== pivotRow) {
+      swapRows(data, cols, pivotRow, maxPivotRow)
+    }
+
+    for (let row = pivotRow + 1; row < numRows; row++) {
+      const val = data[row * cols + pivotIndex]
+      // @ts-expect-error: assume all numeric types are the same
+      const factor: NumericValue = val / maxPivot
+      subRows(data, cols, row, pivotRow, factor)
+    }
+
+    pivotRow++
+  }
+
+  for (let i = numRows; i < n; i++) {
+    free.push(i)
+  }
+
+  return { pivots, free }
+}
+
+/**
+ * Perform row operations to modify in place a matrix already in Row Echelon Form to reach full Reduce Row Echelon Form
+ */
+export const toRref = (matrix: Matrix, { pivots }: Pick<MatrixVars, "pivots">) => {
+  if (pivots.length === 0) {
+    return
+  }
+  const { data, cols } = matrix
+
+  for (let pivotRow = 0; pivotRow < pivots.length; pivotRow++) {
+    const pivotCol = pivots[pivotRow]
+    const pivotVal = data[pivotRow * cols + pivotCol]
+
+    // biome-ignore lint/suspicious/noDoubleEquals: we want to match number or bigint types here
+    if (pivotVal != 1) {
+      // @ts-expect-error: assume all numeric types are the same
+      multRow(data, cols, pivotRow, 1 / pivotVal)
+    }
+
+    for (let row = pivotRow - 1; row >= 0; row--) {
+      const val = data[row * cols + pivotCol]
+      subRows(data, cols, row, pivotRow, val)
+    }
+  }
+}
+
+/**
+ * Find the nullspace of an augmented matrix already in Reduce Row Echelon Form
+ */
+export const findNullspaceRref = (matrix: Matrix, vars: MatrixVars): NumericArray[] => {
+  const { data, cols, augCols = 0 } = matrix
+  const n = cols - augCols
+  const { pivots, free } = vars
+  if (free.length === 0) {
+    return []
+  }
+
+  const nullspace: NumericArray[] = []
+
+  free.forEach((freeCol) => {
+    const nullcase = new Array<number>(n).fill(0)
+    nullcase[freeCol] = 1
+    pivots.forEach((pivotCol, pivotIndex) => {
+      nullcase[pivotCol] = -data[pivotIndex * cols + freeCol]
+    })
+    nullspace.push(nullcase)
+  })
+  return nullspace
+}
+
+/**
+ * Find a particular solution to an augmented matrix already in Reduce Row Echelon Form
+ */
+export const findParticularRref = (matrix: Matrix, { pivots }: Pick<MatrixVars, "pivots">): NumericArray => {
+  const { data, cols, augCols = 0 } = matrix
+  const n = cols - augCols
+  const particular: NumericArray = new Array(n).fill(0)
+  pivots.forEach((pivotIndex, pivotRow) => {
+    particular[pivotIndex] = data[pivotRow * cols + cols - 1]
+  })
+  return particular
+}
+
+/**
+ * Solve a matrix already in Reduced Row Echelon Form
+ */
+export const solveRref = (matrix: Matrix, vars: MatrixVars): Solution => {
+  const { data, cols, augCols } = matrix
+  if (augCols !== 1) {
+    throw new Error("Right hand side must be a single column when finding a particualr solution")
+  }
+  const n = cols - 1
+  const numRows = Math.floor(data.length / cols)
+
+  // check to see if a solution exists
+  outer: for (let row = numRows - 1; row >= 0; row--) {
+    for (let col = 0; col < n; col++) {
+      if (!isZero(data[row * cols + col])) {
+        break outer
       }
     }
-  }
-
-  return true
-}
-
-/**
- * Solves a system of equations for a matrix already in Row Echelon Form.
- *
- * Performs back-substitution starting from the last row. This function
- * assumes the matrix is upper-triangular and that all diagonal elements
- * are non-zero.
- *
- * @param matrix - The flat array representing the augmented matrix in REF.
- * @param stride - The number of columns (n + 1).
- * @returns A new array containing the solution vector x.
- */
-export const solveREF = <T extends FloatArray>(matrix: T, stride: number): number[] => {
-  const numCols = stride
-  const numRows = numCols - 1
-  if (matrix.length !== numRows * numCols) {
-    throw new Error(`Invalid augmented matrix size for ${numRows} dimensional set of equations`)
-  }
-
-  const result = new Array<number>(numRows)
-
-  for (let resultIndex = numRows - 1; resultIndex >= 0; resultIndex--) {
-    const coefficient = matrix[resultIndex * numCols + resultIndex]
-    let rhs = matrix[resultIndex * numCols + numCols - 1]
-    for (let i = resultIndex + 1; i < numRows; i++) {
-      const nextCoefficient = matrix[resultIndex * numCols + i]
-      rhs -= nextCoefficient * result[i]
+    if (!isZero(data[row * cols + cols - 1])) {
+      // we had a row of all 0s with a non 0 RHS. No solution to this set of linear equations
+      return undefined
     }
-    result[resultIndex] = rhs / coefficient
   }
 
-  return result
-}
+  // 1 or many soutions exist
 
-/**
- * High-level orchestrator that solves the system Ax = b.
- * Where A is an n x n matrix
- *
- * This is the primary entry point for callers. It mutates the matrix
- * in-place to Row Echelon Form and then performs back-substitution.
- *
- * @param matrix - The flat array representing the augmented matrix [A|b].
- * @param stride - The number of columns (n + 1).
- * @returns The solution vector x, or undefined if no unique solution exists.
- */
-export const solve = <T extends FloatArray>(matrix: T, stride: number): number[] | undefined => {
-  const refResult = toREF(matrix, stride)
-  if (!refResult) {
-    return undefined
+  return {
+    particular: findParticularRref(matrix, vars),
+    nullspace: findNullspaceRref(matrix, vars),
   }
-  return solveREF(matrix, stride)
 }
