@@ -1,6 +1,6 @@
 import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
 import { sum } from "#src/lib/iterator.ts"
-import { solveInteger, toRefInteger } from "#src/lib/linear-algebra/solverInteger.ts"
+import { type IntegerMatrix, printMatrix, toRefInteger } from "#src/lib/linear-algebra/solverInteger.ts"
 import { parseAllInts } from "#src/lib/parse.ts"
 
 const { day, year } = getDayAndYear(import.meta.filename)
@@ -98,49 +98,32 @@ const part1: AocSolveFunction = (input: string) => {
   return sum(machines.map(findMinPresses))
 }
 
-const maxColSize = 4
-const printMatrix = (matrix: bigint[], n: number): void => {
-  matrix.forEach((val, i) => {
-    if (i % n === 0) {
-      console.log("")
-    }
-    let numSize = val === 0n ? 1 : Math.floor(Math.log10(Math.abs(Number(val)))) + 1
-    if (val < 0) {
-      numSize += 1
-    }
-    process.stdout.write(" ".repeat(maxColSize - numSize))
-    process.stdout.write(String(val))
-  })
-  console.log("")
-}
-
-let maxFree = 0
+const maxFree = 0
 
 const findMinPressesPart2 = ({ buttons, joltages }: Machine): number => {
-  const m = joltages.length
-  const n = buttons.length + 1
-  const matrix = new Array<bigint>(m * n).fill(0n)
+  const numRows = joltages.length
+  const numCols = buttons.length + 1
+  const data = new Array<bigint>(numRows * numCols).fill(0n)
   joltages.forEach((targetVal, row) => {
-    matrix[row * n + n - 1] = BigInt(targetVal)
+    data[row * numCols + numCols - 1] = BigInt(targetVal)
     buttons.forEach((button, col) => {
       if (button.includes(row)) {
-        matrix[row * n + col] = 1n
+        data[row * numCols + col] = 1n
       }
     })
   })
-  // printMatrix(matrix, n)
-  const pivots = toRefInteger(matrix, n)
-  // console.log("pivots", pivots)
-  if (pivots >= buttons.length) {
-    console.log("Full rank!")
-    printMatrix(matrix, n)
-    const result = solveInteger(matrix, n)
-    console.log("result", result)
-  } else {
-    const freeVars = buttons.length - pivots
-    maxFree = Math.max(freeVars, maxFree)
-    console.log("Free vars", freeVars)
+
+  const matrix: IntegerMatrix = {
+    data,
+    cols: numCols,
+    augCols: 1,
   }
+
+  printMatrix(matrix)
+  // printMatrix(matrix, n)
+  const vars = toRefInteger(matrix)
+  console.log("pivots", vars)
+
   return 1
 }
 
@@ -175,10 +158,10 @@ await runPart({
   output: "test",
 })
 
-await runPart({
-  year,
-  input: day,
-  part: 2,
-  solve: part2,
-  output: "test",
-})
+// await runPart({
+//   year,
+//   input: day,
+//   part: 2,
+//   solve: part2,
+//   output: "test",
+// })
