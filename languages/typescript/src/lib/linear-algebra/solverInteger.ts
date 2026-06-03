@@ -1,5 +1,6 @@
+import { swapCols } from "./columnOperations.ts"
 import { negateRow, subRows, swapRows } from "./rowOperations.ts"
-import type { IntegerMatrix, MatrixVars } from "./util.ts"
+import { IdentityInteger, type IntegerMatrix, type MatrixVars } from "./util.ts"
 
 /**
  * Transforms an augmented matrix into Upper Triangular form (Row Echelon Form)
@@ -96,4 +97,36 @@ export const toRowHnf = (matrix: IntegerMatrix, { pivots }: Pick<MatrixVars, "pi
       subRows(data, cols, aboveRow, pivotRow, factor)
     }
   }
+}
+
+export const toColumnEchelonForm = (matrix: IntegerMatrix): IntegerMatrix => {
+  const { data, cols } = matrix
+  const numRows = Math.floor(data.length / cols)
+  const V = IdentityInteger(cols)
+  let currentCol = 0
+
+  // Loop through each row to establish a pivot
+  for (let currentRow = 0; currentRow < numRows; currentRow++) {
+    console.log("checking row", currentRow)
+    // 1. Find a column with a non-zero value in this row to act as our pivot
+    let pivotCol = currentCol
+    while (pivotCol < cols && data[currentRow * cols + pivotCol] === 0n) {
+      pivotCol++
+    }
+
+    // If this row is all zeros, move to the next row
+    if (pivotCol === cols) {
+      console.log("ALL 0s!")
+      continue
+    }
+
+    // 2. Bring the pivot row to the current 'currentRow' position
+    if (pivotCol !== currentCol) {
+      swapCols(data, cols, currentCol, pivotCol)
+      swapCols(V.data, cols, currentCol, pivotCol)
+    }
+    currentCol++
+  }
+
+  return V
 }

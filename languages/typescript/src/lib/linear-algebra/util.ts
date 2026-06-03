@@ -54,3 +54,14 @@ export const printMatrix = (matrix: IntegerMatrix) => {
   })
   process.stdout.write("\n")
 }
+
+export const IdentityInteger = (n: number): IntegerMatrix => {
+  const data = new Array<bigint>(n * n).fill(0n)
+  for (let i = 0; i < n; i++) {
+    data[i * n + i] = 1n
+  }
+  return {
+    data,
+    cols: n,
+  }
+}
