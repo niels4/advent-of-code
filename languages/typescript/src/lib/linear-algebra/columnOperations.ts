@@ -53,5 +53,10 @@ export const multCol = <T extends NumericArray>(
   }
 }
 
-export const negateCol = <T extends NumericArray>(matrix: T, numCols: number, targetCol: number): void =>
-  multCol(matrix, numCols, targetCol, -1)
+export const negateCol = <T extends NumericArray>(matrix: T, numCols: number, targetCol: number): void => {
+  const numRows = Math.floor(matrix.length / numCols)
+  for (let currentRow = 0; currentRow < numRows; currentRow++) {
+    const index = currentRow * numCols + targetCol
+    matrix[index] = -matrix[index]
+  }
+}
