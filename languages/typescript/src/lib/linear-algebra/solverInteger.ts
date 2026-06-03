@@ -126,7 +126,7 @@ export const toColumnEchelonForm = (matrix: IntegerMatrix): IntegerMatrix => {
     }
 
     // 3. Eliminate all values right of the pivot in this row
-    for (let targetCol = currentRow + 1; targetCol < n; targetCol++) {
+    for (let targetCol = currentCol + 1; targetCol < n; targetCol++) {
       // Perform Euclidean steps until the target value is eliminated (reduced to zero)
       while (data[currentRow * cols + targetCol] !== 0n) {
         const pivotValue = data[currentRow * cols + currentCol]
@@ -215,4 +215,57 @@ export const getNullspaceFromV = (V: IntegerMatrix, freeCount: number): bigint[]
   }
 
   return result
+}
+
+/**
+ * Solves the intermediate system Hy = b where b is a detached matrix vector.
+ * Returns the integer vector y, or undefined if the system has 0 solutions.
+ */
+export const solveIntermediateY = (matrix: IntegerMatrix, b: IntegerMatrix): bigint[] | undefined => {
+  const { data, cols, augCols = 0 } = matrix
+  const { data: bdata } = b
+  const n = cols - augCols
+  const numRows = Math.floor(data.length / cols)
+
+  const y = new Array<bigint>(n).fill(0n)
+  let col = 0 // Pointer for the current variable
+
+  for (let row = 0; row < numRows; row++) {
+    // 1. Sum up the known parts of the equation for this row
+    // Because of HNF, everything to the right of 'col' in this row is guaranteed to be 0n
+    let sum = 0n
+    for (let k = 0; k < col; k++) {
+      sum += data[row * cols + k] * y[k]
+    }
+
+    // 2. Evaluate the row
+    if (col < n && data[row * cols + col] !== 0n) {
+      // Pivot Row: Solve for y[col]
+      const pivot = data[row * cols + col]
+      const remainder = bdata[row] - sum
+
+      // Integer Feasibility Check
+      if (remainder % pivot !== 0n) {
+        console.log("failed Feasibility1")
+        return undefined // 0 solutions: requires a fraction
+      }
+
+      y[col] = remainder / pivot
+      col++ // Increment past the newly solved variable
+    } else {
+      // Constraint Row: Validates equations where no new variables are defined
+      if (sum !== bdata[row]) {
+        console.log("failed Feasibility2")
+        return undefined // 0 solutions: algebraic contradiction
+      }
+    }
+  }
+
+  // 3. Handle free variables (Zero-columns pushed to the far right)
+  while (col < n) {
+    y[col] = 0n
+    col++
+  }
+
+  return y
 }

@@ -1,6 +1,11 @@
 import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
 import { sum } from "#src/lib/iterator.ts"
-import { getNullspaceFromV, toColumnEchelonForm, toColumnHnf } from "#src/lib/linear-algebra/solverInteger.ts"
+import {
+  getNullspaceFromV,
+  solveIntermediateY,
+  toColumnEchelonForm,
+  toColumnHnf,
+} from "#src/lib/linear-algebra/solverInteger.ts"
 import { type IntegerMatrix, printMatrix } from "#src/lib/linear-algebra/util.ts"
 import { parseAllInts } from "#src/lib/parse.ts"
 
@@ -127,9 +132,6 @@ const findMinPressesPart2 = ({ buttons, joltages }: Machine): number => {
     cols: 1,
   }
 
-  console.log("b")
-  printMatrix(b)
-
   // printMatrix(matrix)
   // printMatrix(matrix, n)
   const V = toColumnEchelonForm(matrix)
@@ -149,6 +151,14 @@ const findMinPressesPart2 = ({ buttons, joltages }: Machine): number => {
   console.log("nullspace")
   console.log(nullspace)
 
+  console.log("b")
+  printMatrix(b)
+
+  const particularY = solveIntermediateY(matrix, b)
+  console.log("particular solution y", particularY)
+  if (!particularY) {
+    throw new Error("No solution!")
+  }
   return 1
 }
 
