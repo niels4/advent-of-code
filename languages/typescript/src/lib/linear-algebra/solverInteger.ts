@@ -229,14 +229,14 @@ export const solveIntermediateY = (matrix: IntegerMatrix, b: IntegerMatrix): Int
   const numRows = Math.floor(data.length / cols)
 
   const y = new Array<bigint>(n).fill(0n)
-  let col = 0 // Pointer for the current variable
+  let col = 0
 
   for (let row = 0; row < numRows; row++) {
     // 1. Sum up the known parts of the equation for this row
     // Because of HNF, everything to the right of 'col' in this row is guaranteed to be 0n
     let sum = 0n
-    for (let k = 0; k < col; k++) {
-      sum += data[row * cols + k] * y[k]
+    for (let leftCol = 0; leftCol < col; leftCol++) {
+      sum += data[row * cols + leftCol] * y[leftCol]
     }
 
     // 2. Evaluate the row
@@ -247,7 +247,6 @@ export const solveIntermediateY = (matrix: IntegerMatrix, b: IntegerMatrix): Int
 
       // Integer Feasibility Check
       if (remainder % pivot !== 0n) {
-        console.log("failed Feasibility1")
         return undefined // 0 solutions: requires a fraction
       }
 
@@ -256,16 +255,9 @@ export const solveIntermediateY = (matrix: IntegerMatrix, b: IntegerMatrix): Int
     } else {
       // Constraint Row: Validates equations where no new variables are defined
       if (sum !== bdata[row]) {
-        console.log("failed Feasibility2")
         return undefined // 0 solutions: algebraic contradiction
       }
     }
-  }
-
-  // 3. Handle free variables (Zero-columns pushed to the far right)
-  while (col < n) {
-    y[col] = 0n
-    col++
   }
 
   return {
