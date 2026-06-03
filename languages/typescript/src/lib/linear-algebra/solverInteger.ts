@@ -186,8 +186,8 @@ export const toColumnHnf = (matrix: IntegerMatrix, V: IntegerMatrix) => {
         continue
       }
       let factor = leftVal / pivotVal
-      if (leftVal < 0n && factor === 0n) {
-        factor = -1n
+      if (leftVal < 0n && leftVal % pivotVal !== 0n) {
+        factor -= 1n
       }
       subCols(data, cols, leftCol, pivotCol, factor)
       subCols(V.data, cols, leftCol, pivotCol, factor)
