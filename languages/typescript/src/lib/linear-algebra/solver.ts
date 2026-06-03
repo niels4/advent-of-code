@@ -1,4 +1,4 @@
-import type { NumericArray } from "../data-structures/types.ts"
+import type { FloatArray } from "../data-structures/types.ts"
 import { subRows, swapRows } from "./rowOperations.ts"
 import { isZero, type Matrix, type MatrixVars, type Solution } from "./util.ts"
 
@@ -86,7 +86,7 @@ export const toRref = (matrix: Matrix, { pivots }: Pick<MatrixVars, "pivots">) =
 /**
  * Find the nullspace of an augmented matrix already in Reduce Row Echelon Form
  */
-export const findNullspaceRref = (matrix: Matrix, vars: MatrixVars): NumericArray[] => {
+export const findNullspaceRref = (matrix: Matrix, vars: MatrixVars): FloatArray[] => {
   const { data, cols, augCols = 0 } = matrix
   const n = cols - augCols
   const { pivots, free } = vars
@@ -94,7 +94,7 @@ export const findNullspaceRref = (matrix: Matrix, vars: MatrixVars): NumericArra
     return []
   }
 
-  const nullspace: NumericArray[] = []
+  const nullspace: FloatArray[] = []
 
   free.forEach((freeCol) => {
     const nullcase = new Array<number>(n).fill(0)
@@ -110,10 +110,10 @@ export const findNullspaceRref = (matrix: Matrix, vars: MatrixVars): NumericArra
 /**
  * Find a particular solution to an augmented matrix already in Reduce Row Echelon Form
  */
-export const findParticularRref = (matrix: Matrix, { pivots }: Pick<MatrixVars, "pivots">): NumericArray => {
+export const findParticularRref = (matrix: Matrix, { pivots }: Pick<MatrixVars, "pivots">): FloatArray => {
   const { data, cols, augCols = 0 } = matrix
   const n = cols - augCols
-  const particular: NumericArray = new Array(n).fill(0)
+  const particular: FloatArray = new Array(n).fill(0)
   pivots.forEach((pivotIndex, pivotRow) => {
     particular[pivotIndex] = data[pivotRow * cols + cols - 1]
   })

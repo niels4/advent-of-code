@@ -1,14 +1,7 @@
 import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
-import { sum } from "#src/lib/iterator.ts"
-import { matrixMultInteger } from "#src/lib/linear-algebra/matrixOperations.ts"
-import {
-  getNullspaceFromV,
-  solveInteger,
-  solveIntermediateY,
-  toColumnEchelonForm,
-  toColumnHnf,
-} from "#src/lib/linear-algebra/solverInteger.ts"
-import { type IntegerMatrix, printMatrix } from "#src/lib/linear-algebra/util.ts"
+import { sum, sumInt } from "#src/lib/iterator.ts"
+import { solveInteger } from "#src/lib/linear-algebra/solverInteger.ts"
+import type { IntegerMatrix } from "#src/lib/linear-algebra/util.ts"
 import { parseAllInts } from "#src/lib/parse.ts"
 
 const { day, year } = getDayAndYear(import.meta.filename)
@@ -140,6 +133,10 @@ const findMinPressesPart2 = ({ buttons, joltages }: Machine): number => {
   }
   console.log("Solution:")
   console.log(solution)
+
+  if (solution.nullspace.length === 0) {
+    return Number(sumInt(solution.particular))
+  }
   return 1
 }
 

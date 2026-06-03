@@ -6,6 +6,14 @@ export const sum = (iterable: Iterable<number>): number => {
   return total
 }
 
+export const sumInt = (iterable: Iterable<bigint>): bigint => {
+  let total = 0n
+  for (const value of iterable) {
+    total += value
+  }
+  return total
+}
+
 export function* lineIterator(str: string) {
   let currentPos = 0
   while (true) {

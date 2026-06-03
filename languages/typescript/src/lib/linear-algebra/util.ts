@@ -1,4 +1,4 @@
-import type { FloatArray, NumericArray, NumericValue } from "../data-structures/types"
+import type { FloatArray, NumericValue } from "../data-structures/types"
 
 export type IntegerMatrix = {
   data: bigint[]
@@ -20,8 +20,15 @@ export type MatrixVars = {
 export type Solution =
   | undefined
   | {
-      particular: NumericArray
-      nullspace: NumericArray[]
+      particular: FloatArray
+      nullspace: FloatArray[]
+    }
+
+export type SolutionInteger =
+  | undefined
+  | {
+      particular: bigint[]
+      nullspace: bigint[][]
     }
 
 export const EPSILON = 1e-9

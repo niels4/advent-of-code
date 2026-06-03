@@ -1,7 +1,7 @@
 import { negateCol, subCols, swapCols } from "./columnOperations.ts"
 import { matrixMultInteger } from "./matrixOperations.ts"
 import { negateRow, subRows, swapRows } from "./rowOperations.ts"
-import { IdentityInteger, type IntegerMatrix, type MatrixVars, type Solution } from "./util.ts"
+import { IdentityInteger, type IntegerMatrix, type MatrixVars, type SolutionInteger } from "./util.ts"
 
 /**
  * Transforms an augmented matrix into Upper Triangular form (Row Echelon Form)
@@ -274,7 +274,7 @@ export const solveIntermediateY = (matrix: IntegerMatrix, b: IntegerMatrix): Int
   }
 }
 
-export const solveInteger = (matrix: IntegerMatrix, b: IntegerMatrix): Solution => {
+export const solveInteger = (matrix: IntegerMatrix, b: IntegerMatrix): SolutionInteger => {
   const V = toColumnEchelonForm(matrix)
   const freeCount = toColumnHnf(matrix, V)
 
