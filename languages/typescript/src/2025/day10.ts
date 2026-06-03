@@ -1,6 +1,7 @@
 import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
 import { sum } from "#src/lib/iterator.ts"
-import { type IntegerMatrix, printMatrix, toRefInteger } from "#src/lib/linear-algebra/solverInteger.ts"
+import { toColumnEchelonForm, toColumnHnf } from "#src/lib/linear-algebra/solverInteger.ts"
+import { type IntegerMatrix, printMatrix } from "#src/lib/linear-algebra/util.ts"
 import { parseAllInts } from "#src/lib/parse.ts"
 
 const { day, year } = getDayAndYear(import.meta.filename)
@@ -102,10 +103,11 @@ const maxFree = 0
 
 const findMinPressesPart2 = ({ buttons, joltages }: Machine): number => {
   const numRows = joltages.length
-  const numCols = buttons.length + 1
+  const numCols = buttons.length
   const data = new Array<bigint>(numRows * numCols).fill(0n)
+  const bdata = new Array<bigint>(numCols).fill(0n)
   joltages.forEach((targetVal, row) => {
-    data[row * numCols + numCols - 1] = BigInt(targetVal)
+    bdata[row] = BigInt(targetVal)
     buttons.forEach((button, col) => {
       if (button.includes(row)) {
         data[row * numCols + col] = 1n
@@ -116,13 +118,27 @@ const findMinPressesPart2 = ({ buttons, joltages }: Machine): number => {
   const matrix: IntegerMatrix = {
     data,
     cols: numCols,
-    augCols: 1,
   }
 
-  printMatrix(matrix)
+  const b: IntegerMatrix = {
+    data: bdata,
+    cols: 1,
+  }
+
+  console.log("b")
+  printMatrix(b)
+
+  // printMatrix(matrix)
   // printMatrix(matrix, n)
-  const vars = toRefInteger(matrix)
-  console.log("pivots", vars)
+  const V = toColumnEchelonForm(matrix)
+  console.log("CEF")
+  printMatrix(matrix)
+  toColumnHnf(matrix, V)
+  console.log("HNF")
+  printMatrix(matrix)
+  console.log("")
+  // console.log("V")
+  // printMatrix(V)
 
   return 1
 }
@@ -158,10 +174,10 @@ await runPart({
   output: "test",
 })
 
-// await runPart({
-//   year,
-//   input: day,
-//   part: 2,
-//   solve: part2,
-//   output: "test",
-// })
+await runPart({
+  year,
+  input: day,
+  part: 2,
+  solve: part2,
+  output: "test",
+})
