@@ -1,6 +1,7 @@
 import { negateCol, subCols, swapCols } from "./columnOperations.ts"
+import { matrixMultInteger } from "./matrixOperations.ts"
 import { negateRow, subRows, swapRows } from "./rowOperations.ts"
-import { IdentityInteger, type IntegerMatrix, type MatrixVars } from "./util.ts"
+import { IdentityInteger, type IntegerMatrix, type MatrixVars, type Solution } from "./util.ts"
 
 /**
  * Transforms an augmented matrix into Upper Triangular form (Row Echelon Form)
@@ -221,7 +222,7 @@ export const getNullspaceFromV = (V: IntegerMatrix, freeCount: number): bigint[]
  * Solves the intermediate system Hy = b where b is a detached matrix vector.
  * Returns the integer vector y, or undefined if the system has 0 solutions.
  */
-export const solveIntermediateY = (matrix: IntegerMatrix, b: IntegerMatrix): bigint[] | undefined => {
+export const solveIntermediateY = (matrix: IntegerMatrix, b: IntegerMatrix): IntegerMatrix | undefined => {
   const { data, cols, augCols = 0 } = matrix
   const { data: bdata } = b
   const n = cols - augCols
@@ -267,5 +268,26 @@ export const solveIntermediateY = (matrix: IntegerMatrix, b: IntegerMatrix): big
     col++
   }
 
-  return y
+  return {
+    data: y,
+    cols: 1,
+  }
+}
+
+export const solveInteger = (matrix: IntegerMatrix, b: IntegerMatrix): Solution => {
+  const V = toColumnEchelonForm(matrix)
+  const freeCount = toColumnHnf(matrix, V)
+
+  const nullspace = getNullspaceFromV(V, freeCount)
+
+  const particularY = solveIntermediateY(matrix, b)
+  if (!particularY) {
+    return undefined
+  }
+  const particularX = matrixMultInteger(V, particularY)
+
+  return {
+    particular: particularX.data,
+    nullspace,
+  }
 }

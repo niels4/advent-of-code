@@ -1,7 +1,9 @@
 import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
 import { sum } from "#src/lib/iterator.ts"
+import { matrixMultInteger } from "#src/lib/linear-algebra/matrixOperations.ts"
 import {
   getNullspaceFromV,
+  solveInteger,
   solveIntermediateY,
   toColumnEchelonForm,
   toColumnHnf,
@@ -104,7 +106,7 @@ const part1: AocSolveFunction = (input: string) => {
   return sum(machines.map(findMinPresses))
 }
 
-let maxFree = 0
+const maxFree = 0
 let maxJoltage = 0
 
 const findMinPressesPart2 = ({ buttons, joltages }: Machine): number => {
@@ -132,33 +134,12 @@ const findMinPressesPart2 = ({ buttons, joltages }: Machine): number => {
     cols: 1,
   }
 
-  // printMatrix(matrix)
-  // printMatrix(matrix, n)
-  const V = toColumnEchelonForm(matrix)
-  console.log("CEF")
-  printMatrix(matrix)
-  const freeCount = toColumnHnf(matrix, V)
-  if (freeCount > maxFree) {
-    maxFree = freeCount
+  const solution = solveInteger(matrix, b)
+  if (!solution) {
+    throw new Error("Could not find solution")
   }
-  console.log("HNF", freeCount)
-  printMatrix(matrix)
-  console.log("")
-  console.log("V")
-  printMatrix(V)
-
-  const nullspace = getNullspaceFromV(V, freeCount)
-  console.log("nullspace")
-  console.log(nullspace)
-
-  console.log("b")
-  printMatrix(b)
-
-  const particularY = solveIntermediateY(matrix, b)
-  console.log("particular solution y", particularY)
-  if (!particularY) {
-    throw new Error("No solution!")
-  }
+  console.log("Solution:")
+  console.log(solution)
   return 1
 }
 
