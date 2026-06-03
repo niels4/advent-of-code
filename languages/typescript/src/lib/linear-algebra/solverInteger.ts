@@ -1,4 +1,4 @@
-import { swapCols } from "./columnOperations.ts"
+import { negateCol, subCols, swapCols } from "./columnOperations.ts"
 import { negateRow, subRows, swapRows } from "./rowOperations.ts"
 import { IdentityInteger, type IntegerMatrix, type MatrixVars } from "./util.ts"
 
@@ -100,9 +100,10 @@ export const toRowHnf = (matrix: IntegerMatrix, { pivots }: Pick<MatrixVars, "pi
 }
 
 export const toColumnEchelonForm = (matrix: IntegerMatrix): IntegerMatrix => {
-  const { data, cols } = matrix
+  const { data, cols, augCols = 0 } = matrix
+  const n = cols - augCols
   const numRows = Math.floor(data.length / cols)
-  const V = IdentityInteger(cols)
+  const V = IdentityInteger(n)
   let currentCol = 0
 
   // Loop through each row to establish a pivot
@@ -110,13 +111,12 @@ export const toColumnEchelonForm = (matrix: IntegerMatrix): IntegerMatrix => {
     console.log("checking row", currentRow)
     // 1. Find a column with a non-zero value in this row to act as our pivot
     let pivotCol = currentCol
-    while (pivotCol < cols && data[currentRow * cols + pivotCol] === 0n) {
+    while (pivotCol < n && data[currentRow * cols + pivotCol] === 0n) {
       pivotCol++
     }
 
     // If this row is all zeros, move to the next row
-    if (pivotCol === cols) {
-      console.log("ALL 0s!")
+    if (pivotCol === n) {
       continue
     }
 
@@ -125,8 +125,75 @@ export const toColumnEchelonForm = (matrix: IntegerMatrix): IntegerMatrix => {
       swapCols(data, cols, currentCol, pivotCol)
       swapCols(V.data, cols, currentCol, pivotCol)
     }
+
+    // 3. Eliminate all values right of the pivot in this row
+    for (let targetCol = currentRow + 1; targetCol < n; targetCol++) {
+      // Perform Euclidean steps until the target value is eliminated (reduced to zero)
+      while (data[currentRow * cols + targetCol] !== 0n) {
+        const pivotValue = data[currentRow * cols + currentCol]
+        const targetValue = data[currentRow * cols + targetCol]
+
+        // integer division
+        const multiplier = targetValue / pivotValue
+
+        // remainder from integer division is now in target row
+        subCols(data, cols, targetCol, currentCol, multiplier)
+        subCols(V.data, cols, targetCol, currentCol, multiplier)
+
+        // If target value wasn't perfectly eliminated, swap and continue the cycle
+        if (data[currentRow * cols + targetCol] !== 0n) {
+          swapCols(data, cols, currentCol, targetCol)
+        }
+      }
+    }
+
     currentCol++
   }
 
   return V
+}
+
+/**
+ * Transforms a matrix already in lower Triangular form (Column Echelon Form)
+ * into Column Herminte Normal Form using only allowed integer column operations.
+ */
+export const toColumnHnf = (matrix: IntegerMatrix, V: IntegerMatrix) => {
+  const { data, cols, augCols = 0 } = matrix
+  const numRows = Math.floor(data.length / cols)
+  const n = cols - augCols
+
+  for (let pivotCol = 0; pivotCol < n; pivotCol++) {
+    let pivotRow = pivotCol
+    while (pivotRow < numRows && data[pivotRow * cols + pivotCol] === 0n) {
+      console.log("passed", data[pivotRow * cols + pivotCol])
+      pivotRow++
+    }
+    console.log("checking next pivot", pivotCol, pivotRow)
+    if (pivotRow === numRows) {
+      // we've reached a column of all 0s
+      console.log("all 0s", pivotCol)
+      break
+    }
+
+    const rowOffset = pivotRow * cols
+    let pivotVal = data[rowOffset + pivotCol]
+    console.log("got pivotVal", pivotVal)
+
+    if (pivotVal < 0n) {
+      pivotVal = -pivotVal
+      negateCol(data, cols, pivotCol)
+    }
+
+    // for (let aboveRow = pivotRow - 1; aboveRow >= 0; aboveRow--) {
+    //   const aboveVal = data[aboveRow * cols + pivotCol]
+    //   if (aboveVal >= 0n && aboveVal < pivotVal) {
+    //     continue
+    //   }
+    //   let factor = aboveVal / pivotVal
+    //   if (aboveVal < 0n) {
+    //     factor -= 1n
+    //   }
+    //   subRows(data, cols, aboveRow, pivotRow, factor)
+    // }
+  }
 }
