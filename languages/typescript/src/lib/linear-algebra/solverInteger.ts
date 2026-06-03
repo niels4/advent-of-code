@@ -1,6 +1,6 @@
 import { negateCol, subCols, swapCols } from "./columnOperations.ts"
 import { negateRow, subRows, swapRows } from "./rowOperations.ts"
-import { IdentityInteger, type IntegerMatrix, type MatrixVars } from "./util.ts"
+import { IdentityInteger, type IntegerMatrix, type MatrixVars, printMatrix } from "./util.ts"
 
 /**
  * Transforms an augmented matrix into Upper Triangular form (Row Echelon Form)
@@ -108,7 +108,6 @@ export const toColumnEchelonForm = (matrix: IntegerMatrix): IntegerMatrix => {
 
   // Loop through each row to establish a pivot
   for (let currentRow = 0; currentRow < numRows; currentRow++) {
-    console.log("checking row", currentRow)
     // 1. Find a column with a non-zero value in this row to act as our pivot
     let pivotCol = currentCol
     while (pivotCol < n && data[currentRow * cols + pivotCol] === 0n) {
@@ -165,35 +164,33 @@ export const toColumnHnf = (matrix: IntegerMatrix, V: IntegerMatrix) => {
   for (let pivotCol = 0; pivotCol < n; pivotCol++) {
     let pivotRow = pivotCol
     while (pivotRow < numRows && data[pivotRow * cols + pivotCol] === 0n) {
-      console.log("passed", data[pivotRow * cols + pivotCol])
       pivotRow++
     }
-    console.log("checking next pivot", pivotCol, pivotRow)
     if (pivotRow === numRows) {
       // we've reached a column of all 0s
-      console.log("all 0s", pivotCol)
       break
     }
 
     const rowOffset = pivotRow * cols
     let pivotVal = data[rowOffset + pivotCol]
-    console.log("got pivotVal", pivotVal)
 
     if (pivotVal < 0n) {
       pivotVal = -pivotVal
       negateCol(data, cols, pivotCol)
+      negateCol(V.data, cols, pivotCol)
     }
 
-    // for (let aboveRow = pivotRow - 1; aboveRow >= 0; aboveRow--) {
-    //   const aboveVal = data[aboveRow * cols + pivotCol]
-    //   if (aboveVal >= 0n && aboveVal < pivotVal) {
-    //     continue
-    //   }
-    //   let factor = aboveVal / pivotVal
-    //   if (aboveVal < 0n) {
-    //     factor -= 1n
-    //   }
-    //   subRows(data, cols, aboveRow, pivotRow, factor)
-    // }
+    for (let leftCol = pivotCol - 1; leftCol >= 0; leftCol--) {
+      const leftVal = data[pivotRow * cols + leftCol]
+      if (leftVal >= 0n && leftVal < pivotVal) {
+        continue
+      }
+      let factor = leftVal / pivotVal
+      if (leftVal < 0n && factor === 0n) {
+        factor = -1n
+      }
+      subCols(data, cols, leftCol, pivotCol, factor)
+      subCols(V.data, cols, leftCol, pivotCol, factor)
+    }
   }
 }
