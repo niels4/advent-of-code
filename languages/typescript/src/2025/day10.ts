@@ -1,6 +1,6 @@
 import { type AocSolveFunction, getDayAndYear, runPart } from "#src/lib/advent-of-code.ts"
 import { sum } from "#src/lib/iterator.ts"
-import { toColumnEchelonForm, toColumnHnf } from "#src/lib/linear-algebra/solverInteger.ts"
+import { getNullspaceFromV, toColumnEchelonForm, toColumnHnf } from "#src/lib/linear-algebra/solverInteger.ts"
 import { type IntegerMatrix, printMatrix } from "#src/lib/linear-algebra/util.ts"
 import { parseAllInts } from "#src/lib/parse.ts"
 
@@ -99,7 +99,8 @@ const part1: AocSolveFunction = (input: string) => {
   return sum(machines.map(findMinPresses))
 }
 
-const maxFree = 0
+let maxFree = 0
+let maxJoltage = 0
 
 const findMinPressesPart2 = ({ buttons, joltages }: Machine): number => {
   const numRows = joltages.length
@@ -107,6 +108,7 @@ const findMinPressesPart2 = ({ buttons, joltages }: Machine): number => {
   const data = new Array<bigint>(numRows * numCols).fill(0n)
   const bdata = new Array<bigint>(numCols).fill(0n)
   joltages.forEach((targetVal, row) => {
+    maxJoltage = Math.max(maxJoltage, targetVal)
     bdata[row] = BigInt(targetVal)
     buttons.forEach((button, col) => {
       if (button.includes(row)) {
@@ -133,12 +135,19 @@ const findMinPressesPart2 = ({ buttons, joltages }: Machine): number => {
   const V = toColumnEchelonForm(matrix)
   console.log("CEF")
   printMatrix(matrix)
-  toColumnHnf(matrix, V)
-  console.log("HNF")
+  const freeCount = toColumnHnf(matrix, V)
+  if (freeCount > maxFree) {
+    maxFree = freeCount
+  }
+  console.log("HNF", freeCount)
   printMatrix(matrix)
   console.log("")
-  // console.log("V")
-  // printMatrix(V)
+  console.log("V")
+  printMatrix(V)
+
+  const nullspace = getNullspaceFromV(V, freeCount)
+  console.log("nullspace")
+  console.log(nullspace)
 
   return 1
 }
@@ -147,6 +156,8 @@ const part2: AocSolveFunction = (input: string) => {
   const machines = parseInput(input)
   const result = sum(machines.map(findMinPressesPart2))
   console.log("max free", maxFree)
+  console.log("max target", maxJoltage)
+  console.log("max complexity", (maxJoltage ** maxFree).toLocaleString())
   return result
 }
 

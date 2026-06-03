@@ -1,6 +1,6 @@
 import { negateCol, subCols, swapCols } from "./columnOperations.ts"
 import { negateRow, subRows, swapRows } from "./rowOperations.ts"
-import { IdentityInteger, type IntegerMatrix, type MatrixVars, printMatrix } from "./util.ts"
+import { IdentityInteger, type IntegerMatrix, type MatrixVars } from "./util.ts"
 
 /**
  * Transforms an augmented matrix into Upper Triangular form (Row Echelon Form)
@@ -155,13 +155,15 @@ export const toColumnEchelonForm = (matrix: IntegerMatrix): IntegerMatrix => {
 /**
  * Transforms a matrix already in lower Triangular form (Column Echelon Form)
  * into Column Herminte Normal Form using only allowed integer column operations.
+ * @returns count of free variables (all 0 columns)
  */
-export const toColumnHnf = (matrix: IntegerMatrix, V: IntegerMatrix) => {
+export const toColumnHnf = (matrix: IntegerMatrix, V: IntegerMatrix): number => {
   const { data, cols, augCols = 0 } = matrix
   const numRows = Math.floor(data.length / cols)
   const n = cols - augCols
 
-  for (let pivotCol = 0; pivotCol < n; pivotCol++) {
+  let pivotCol: number
+  for (pivotCol = 0; pivotCol < n; pivotCol++) {
     let pivotRow = pivotCol
     while (pivotRow < numRows && data[pivotRow * cols + pivotCol] === 0n) {
       pivotRow++
@@ -193,4 +195,24 @@ export const toColumnHnf = (matrix: IntegerMatrix, V: IntegerMatrix) => {
       subCols(V.data, cols, leftCol, pivotCol, factor)
     }
   }
+
+  return n - pivotCol
+}
+
+/**
+ * Return the nullspace basis vectors from a matrix in column HNF
+ */
+export const getNullspaceFromV = (V: IntegerMatrix, freeCount: number): bigint[][] => {
+  const { data, cols } = V
+  const result: bigint[][] = []
+  for (let freeCol = cols - freeCount; freeCol < cols; freeCol++) {
+    const nextVector = new Array<bigint>(cols)
+    for (let row = 0; row < cols; row++) {
+      nextVector[row] = data[row * cols + freeCol]
+    }
+
+    result.push(nextVector)
+  }
+
+  return result
 }
