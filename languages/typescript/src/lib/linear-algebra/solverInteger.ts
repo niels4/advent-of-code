@@ -68,7 +68,7 @@ export const toRefInteger = (matrix: IntegerMatrix): MatrixVars => {
 
 /**
  * Transforms an augmented matrix already in Upper Triangular form (Row Echelon Form)
- * into Row Herminte Normal Form using only allowed integer row operations.
+ * into Row Hermite Normal Form using only allowed integer row operations.
  */
 export const toRowHnf = (matrix: IntegerMatrix, { pivots }: Pick<MatrixVars, "pivots">) => {
   if (pivots.length === 0) {
