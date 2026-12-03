@@ -5,30 +5,44 @@ DEFAULT_YEAR=2025
 FILE_SUFFIX=".py"
 SRC_DIR="src"
 
-if command -v python3 &>/dev/null; then
-    COMMAND=python3
-elif command -v python &>/dev/null; then
-    COMMAND=python
-else
-    echo "Python not found!"
-    exit 1
-fi
+# Uses the project venv directly, so it works from any directory and without direnv.
+cd "$(dirname "$0")"
+[ -x .venv/bin/python ] || ./setup
+COMMAND=.venv/bin/python
 
 export PYTHONPATH="$SRC_DIR"
 
 print_help() {
     cat <<EOF
 Usage:
-  ./run <day> [year]      # run a specific day
-  ./run all               # run all days for all years
-  ./run --help | -h       # print this message
+  ./run <day> [year]            # run a specific day
+  ./run --debug|-g <day> [year] # run a day under debugpy and wait for VS Code to attach
+  ./run --tui|-t <day> [year]   # step through a day in pudb, a full-screen terminal debugger
+  ./run all                     # run all days for all years
+  ./run --help | -h             # print this message
 
 Examples:
-  ./run 1                 # run day 1 for the default year (${DEFAULT_YEAR})
-  ./run 1 2023            # run day 1 for the year 2023
-  ./run all               # run all days for all years
+  ./run 1                       # run day 1 for the default year (${DEFAULT_YEAR})
+  ./run 1 2023                  # run day 1 for the year 2023
+  ./run --tui 1                 # debug day 1 in the terminal (n/s step, b breakpoint, q quit)
+  ./run all                     # run all days for all years
+
+--debug listens on 127.0.0.1:5678. In VS Code press F5, pick the Python Debugger's
+attach option, accept localhost:5678, and set breakpoints.
 EOF
 }
+
+MODE=run
+case "${1:-}" in
+    -g | --debug)
+        MODE=debug
+        shift
+        ;;
+    -t | --tui)
+        MODE=tui
+        shift
+        ;;
+esac
 
 # Require at least 1 argument for the day, allow an optional 2nd argument for year
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
@@ -45,6 +59,11 @@ fi
 AOC_YEAR="${2:-$DEFAULT_YEAR}"
 
 if [ "$1" = "all" ]; then
+    if [ "$MODE" != run ]; then
+        echo "--debug and --tui take a single day, not all" >&2
+        exit 1
+    fi
+
     for dir in "$SRC_DIR"/*; do
         [ -d "$dir" ] || continue
 
@@ -73,5 +92,17 @@ pad_day() {
 }
 
 DAY=$(pad_day "$1")
+FILE="${SRC_DIR}/${AOC_YEAR}/day${DAY}${FILE_SUFFIX}"
 
-$COMMAND "${SRC_DIR}/${AOC_YEAR}/day${DAY}${FILE_SUFFIX}"
+case "$MODE" in
+    debug)
+        echo "=== debugpy listening on 127.0.0.1:5678, waiting for VS Code to attach ===" >&2
+        exec "$COMMAND" -Xfrozen_modules=off -m debugpy --listen 127.0.0.1:5678 --wait-for-client "$FILE"
+        ;;
+    tui)
+        exec "$COMMAND" -m pudb "$FILE"
+        ;;
+    *)
+        exec "$COMMAND" "$FILE"
+        ;;
+esac
