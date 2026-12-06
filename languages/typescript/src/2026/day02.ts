@@ -17,7 +17,7 @@ const getDistance = (fromColor: Color, toColor: Color): number => {
   const toIndex = colorMap.get(toColor)
 
   if (fromIndex == null || toIndex == null) {
-    throw new Error("Invalid input. " + fromColor + ", " + toColor)
+    throw new Error(`Invalid input. ${fromColor}, ${toColor}`)
   }
 
   if (toIndex > fromIndex) {
@@ -27,10 +27,9 @@ const getDistance = (fromColor: Color, toColor: Color): number => {
   return colors.length - fromIndex + toIndex
 }
 
-const part1: AocSolveFunction = (input: string) => {
+const calculateTotalDistance = (inputColors: Color[]) => {
   let distance = 0
   let curColor: Color = colors[0]
-  const inputColors = [...input] as Color[]
   inputColors.forEach((nextColor) => {
     distance += getDistance(curColor, nextColor)
     curColor = nextColor
@@ -38,11 +37,31 @@ const part1: AocSolveFunction = (input: string) => {
   return distance
 }
 
-// const part2: AocSolveFunction = (input: string) => {
-//   console.log("input:")
-//   console.log(input)
-//   return 44
-// }
+const part1: AocSolveFunction = (input: string) => {
+  const inputColors = [...input] as Color[]
+  return calculateTotalDistance(inputColors)
+}
+
+const part2Sort = (l: Color, r: Color) => {
+  const li = colorMap.get(l)
+  const ri = colorMap.get(r)
+  if (li == null || ri == null) {
+    throw new Error(`Invalid input. ${li}, ${ri}`)
+  }
+  if (li === 0) {
+    return -1
+  }
+  if (ri === 0) {
+    return 1
+  }
+  return ri - li
+}
+
+const part2: AocSolveFunction = (input: string) => {
+  const inputColors = [...input] as Color[]
+  const sorted = inputColors.toSorted(part2Sort)
+  return calculateTotalDistance(sorted)
+}
 
 await runPart({
   year,
@@ -60,18 +79,10 @@ await runPart({
   output: "test",
 })
 
-// await runPart({
-//   year,
-//   input: `${day}-sample`,
-//   part: 2,
-//   solve: part2,
-//   output: "test",
-// })
-
-// await runPart({
-//   year,
-//   input: day,
-//   part: 2,
-//   solve: part2,
-//   output: "copy",
-// })
+await runPart({
+  year,
+  input: day,
+  part: 2,
+  solve: part2,
+  output: "test",
+})
