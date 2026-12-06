@@ -64,5 +64,5 @@ await runPart({
   input: day,
   part: 2,
   solve: part2,
-  output: "print",
+  output: "test",
 })
