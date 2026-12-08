@@ -14,6 +14,12 @@ export const sumInt = (iterable: Iterable<bigint>): bigint => {
   return total
 }
 
+export const first = <T>(iterable: Iterable<T>): T | undefined => {
+  for (const value of iterable) {
+    return value
+  }
+}
+
 export function* lineIterator(str: string) {
   let currentPos = 0
   while (true) {
