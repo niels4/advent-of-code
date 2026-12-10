@@ -51,7 +51,7 @@ const findCornersAndBorders = (connections: Connections) => {
 
 const part1: AocSolveFunction = (input: string) => {
   const connections = parseInput(input)
-  const { corners, borders, interior } = findCornersAndBorders(connections)
+  const { corners, borders } = findCornersAndBorders(connections)
   const sideLength = borders.size / 4
   const middleIndex = Math.ceil(sideLength / 2)
   let prevBorder = first(corners)!
@@ -172,7 +172,7 @@ const part2: AocSolveFunction = (input: string) => {
   const targetIds = new Set<Id>(["1", "2", "3", "2026"])
   const targetCoords = new Map<Id, Coord>()
   const connections = parseInput(input)
-  const { corners, borders, interior } = findCornersAndBorders(connections)
+  const { corners, borders } = findCornersAndBorders(connections)
   const sideLength = borders.size / 4
   const totalLength = sideLength + 2
 
